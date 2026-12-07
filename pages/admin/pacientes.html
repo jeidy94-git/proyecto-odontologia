@@ -14,7 +14,11 @@
     <link rel="stylesheet" href="../../css/04-organisms.css" />
     <link rel="stylesheet" href="../../css/05-templates.css" />
     <link rel="stylesheet" href="../../css/06-responsive.css" />
+    <script defer src="../../js/api.js"></script>
     <script defer src="../../js/navigation.js"></script>
+    <script defer src="../../js/ui.js"></script>
+    <script defer src="../../js/modulos/pacientes.js"></script>
+
   </head>
   <body data-role="ADMINISTRADOR">
     <!-- Contenido escrito en HTML. js/*.js solo registra listeners (clics, filtros, envíos de formulario). -->
@@ -372,6 +376,25 @@
                     >
                       <use href="#icon-file-text"></use></svg
                     ><span class="sidebar__label">Reportes</span></a
+                  >
+                </li>
+                <li>
+                  <a class="sidebar__link" href="../../pages/admin/roles.html" data-nav-id="roles"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-lock"></use></svg
+                    ><span class="sidebar__label">Roles y permisos</span></a
                   >
                 </li>
               </ul>

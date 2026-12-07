@@ -1,44 +1,55 @@
-import { ApiError } from '../middlewares/error-handler.js';
+import { ApiError, noExiste } from '../utils/api-error.js';
+import { validar, reglas, aId, hoyIso, esFechaReal } from '../utils/validators.js';
 import * as solicitudRepo from '../repositories/solicitud.repository.js';
+import * as auditoria from '../repositories/auditoria.repository.js';
 
 /**
- * Solicitud de valoración desde la landing (pública, sin token). Solo registra los datos de
- * contacto: no ocupa franjas ni aplica RN-02, porque aún no hay odontólogo ni hora. Recepción
+ * Solicitud de valoración desde la landing (pública, sin token). Solo registra los datos de contacto en
+ * `solicitud_web`: no ocupa franjas ni aplica RN-02, porque aún no hay odontólogo ni hora. Recepción
  * confirma por teléfono y agenda la cita real en POST /api/citas.
  */
 
-const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '');
+/** Las opciones de los <select> del modal "Agendar valoración" de index.html. */
+export const ESPECIALIDADES = ['Valoración general', 'Ortodoncia', 'Estética dental', 'Implantología', 'Endodoncia', 'Periodoncia', 'Odontopediatría'];
+export const SEDES = ['Bogotá · Chapinero', 'Bogotá · Usaquén', 'Medellín · El Poblado', 'Cali · Granada', 'Barranquilla · Alto Prado'];
+const ESTADOS = ['PENDIENTE_LLAMADA', 'AGENDADA', 'DESCARTADA'];
 
-/** Fecha local del consultorio 'AAAA-MM-DD' (process.env.TZ se fija en config/env.js). */
-const hoy = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const REGLAS = {
+  nombre: [reglas.requerido('Escribe tu nombre.'), reglas.texto(100), (v) => (String(v).trim().length < 3 ? 'El nombre debe tener entre 3 y 100 caracteres.' : null)],
+  telefono: [reglas.requerido('Escribe tu teléfono.'), reglas.texto(20), (v) => (/^\+?\d{7,15}$/.test(String(v).replace(/[\s()-]/g, '')) ? null : 'El teléfono debe tener entre 7 y 15 dígitos.')],
+  fecha: [
+    reglas.requerido('Elige una fecha.'),
+    (v) => (typeof v === 'string' && esFechaReal(v.trim()) ? null : 'La fecha no es válida (AAAA-MM-DD).'),
+    (v) => (v.trim() < hoyIso() ? 'La fecha preferida no puede ser anterior a hoy.' : null),
+  ],
+  especialidad: [reglas.requerido('Selecciona una especialidad.'), reglas.texto(50), reglas.unoDe(ESPECIALIDADES, 'Selecciona una especialidad de la lista.')],
+  sede: [reglas.requerido('Selecciona una sede.'), reglas.texto(50), reglas.unoDe(SEDES, 'Selecciona una sede de la lista.')],
 };
 
-const fechaExiste = (fecha) => {
-  const [a, m, d] = fecha.split('-').map(Number);
-  const f = new Date(Date.UTC(a, m - 1, d));
-  return f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d;
-};
+/** { nombre, telefono, fecha, especialidad, sede } → solicitud guardada | 400 */
+export async function registrar(body = {}) {
+  const datos = Object.fromEntries(Object.keys(REGLAS).map((campo) => [campo, typeof body[campo] === 'string' ? body[campo].trim() : body[campo]]));
+  try {
+    validar(datos, REGLAS);
+  } catch (error) {
+    throw new ApiError(400, 'Revisa los datos de la solicitud.', { code: 'VALIDATION', fields: error.fields });
+  }
+  const id = await solicitudRepo.crear(datos);
+  await auditoria.registrar({ accion: 'SOLICITUD_WEB', tabla: 'solicitud_web', detalles: `Solicitud #${id} (${datos.especialidad}, ${datos.sede})` });
+  return solicitudRepo.buscarPorId(id);
+}
 
-/** { nombre, telefono, fecha, especialidad, sede } → solicitud registrada | 400 */
-export function registrar(body = {}) {
-  const datos = {
-    nombre: texto(body.nombre),
-    telefono: texto(body.telefono),
-    fecha: texto(body.fecha),
-    especialidad: texto(body.especialidad),
-    sede: texto(body.sede),
-  };
+/** Recepción: listado de solicitudes (?estado=PENDIENTE_LLAMADA). */
+export async function listar({ estado } = {}) {
+  validar({ estado }, { estado: [reglas.texto(20), reglas.unoDe(ESTADOS, 'Estado no válido.')] });
+  return solicitudRepo.listar({ estado: estado || null });
+}
 
-  const fields = {};
-  if (datos.nombre.length < 3 || datos.nombre.length > 100) fields.nombre = 'El nombre debe tener entre 3 y 100 caracteres.';
-  if (!/^\+?\d{7,15}$/.test(datos.telefono.replace(/[\s()-]/g, ''))) fields.telefono = 'El teléfono debe tener entre 7 y 15 dígitos.';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(datos.fecha) || !fechaExiste(datos.fecha)) fields.fecha = 'La fecha no es válida (AAAA-MM-DD).';
-  else if (datos.fecha < hoy()) fields.fecha = 'La fecha preferida no puede ser anterior a hoy.';
-  if (!solicitudRepo.especialidades().includes(datos.especialidad)) fields.especialidad = 'Selecciona una especialidad de la lista.';
-  if (!solicitudRepo.sedes().includes(datos.sede)) fields.sede = 'Selecciona una sede de la lista.';
-  if (Object.keys(fields).length) throw new ApiError(400, 'Revisa los datos de la solicitud.', { code: 'VALIDATION', fields });
-
-  return solicitudRepo.crear({ ...datos, estado: 'PENDIENTE_LLAMADA', origen: 'WEB', creadaEn: new Date().toISOString() });
+/** Recepción marca la solicitud como AGENDADA (ya creó la cita) o DESCARTADA. */
+export async function cambiarEstado(sesion, idParam, body = {}) {
+  const id = aId(idParam);
+  validar(body, { estado: [reglas.requerido('Indica el estado.'), reglas.texto(20), reglas.unoDe(ESTADOS, 'Estado no válido.')] });
+  if (!id || !(await solicitudRepo.cambiarEstado(id, body.estado.trim()))) throw noExiste('La solicitud');
+  await auditoria.registrar({ idUsuario: sesion.user.id_usuario, accion: `SOLICITUD_${body.estado.trim()}`, tabla: 'solicitud_web', detalles: `Solicitud #${id}` });
+  return solicitudRepo.buscarPorId(id);
 }

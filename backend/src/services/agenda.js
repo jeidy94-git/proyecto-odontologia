@@ -1,51 +1,66 @@
+import { hoyIso } from '../utils/validators.js';
+
 /**
- * RN-02 (agenda): una cita solo se agenda en una franja de 30 minutos que
- *   - esté dentro del horario de atención del odontólogo ese día de la semana,
- *   - no haya pasado,
- *   - y no esté ocupada por otra cita activa del mismo odontólogo.
+ * Reglas de agenda (RN-02) del lado del servidor. Es la misma lógica de frontend/js/core/agenda.js
+ * (getDaySlots): allá guía al usuario en el asistente; aquí tiene la última palabra, porque una
+ * petición puede llegar sin pasar por el asistente (Postman, otra pestaña con datos viejos…).
  *
- * Son funciones PURAS (reciben `ahora`), así que se prueban con cualquier fecha.
+ * Son funciones PURAS: no consultan la base ni la hora por su cuenta (reciben `ahora`), así que se
+ * prueban con cualquier fecha sin esperar a que llegue.
  */
 
+/** Duración de una franja: la tabla `cita` no guarda duración, todas duran 30 minutos. */
 export const MINUTOS_FRANJA = 30;
 
+/** Índice de getUTCDay() → valor de horario.dia_semana (los del CHECK chk_horario_dia). */
 const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-/** '2026-11-03' → 'Martes' (en UTC, para que la zona horaria no corra el día). */
+/** '2026-10-21' → 'Miércoles'. Se calcula en UTC para que la zona horaria no corra el día. */
 export function diaSemana(fechaIso) {
   const [anio, mes, dia] = fechaIso.split('-').map(Number);
   return DIAS_SEMANA[new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay()];
 }
 
-/** '09:30' → 570 */
+/** '09:30' o '09:30:00' → 570 */
 export const aMinutos = (hora) => {
-  const [h, m] = hora.split(':').map(Number);
+  const [h, m] = String(hora).split(':').map(Number);
   return h * 60 + m;
 };
 
-/** Fecha y hora locales del consultorio: { fecha: 'AAAA-MM-DD', minuto } */
-function momento(ahora) {
-  const fecha = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
-  return { fecha, minuto: ahora.getHours() * 60 + ahora.getMinutes() };
-}
+/** 570 → '09:30' */
+export const aHora = (minutos) => `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
 
 /**
- * Estado de la franja que empieza en `hora` para un odontólogo:
- * 'fuera_de_horario' | 'pasada' | 'ocupada' | 'disponible'.
+ * Franjas de un día para un odontólogo.
  * @param {object} p
- * @param {string} p.fecha     'AAAA-MM-DD'
- * @param {string} p.hora      'HH:MM'
- * @param {Array<{hora_inicio: string, hora_fin: string}>} p.horarios  rangos de ESE día
- * @param {string[]} p.ocupadas  horas 'HH:MM' ya tomadas (citas no canceladas)
+ * @param {string} p.fecha          'AAAA-MM-DD'
+ * @param {Array<{hora_inicio: string, hora_fin: string}>} p.horarios  rangos de atención de ESE día
+ * @param {string[]} p.ocupadas     horas 'HH:MM' ya tomadas por citas no canceladas
+ * @param {Date} [p.ahora]
+ * @returns {Array<{inicio: string, fin: string, estado: 'disponible'|'ocupada'|'fuera_de_horario'|'pasada'}>}
+ *          [] si ese día no atiende.
  */
-export function estadoFranja({ fecha, hora, horarios, ocupadas, ahora = new Date() }) {
-  const inicio = aMinutos(hora);
-  const enCuadricula = inicio % MINUTOS_FRANJA === 0;
-  const dentro = horarios.some((h) => inicio >= aMinutos(h.hora_inicio) && inicio + MINUTOS_FRANJA <= aMinutos(h.hora_fin));
-  if (!enCuadricula || !dentro) return 'fuera_de_horario';
+export function franjasDelDia({ fecha, horarios, ocupadas, ahora = new Date(), paso = MINUTOS_FRANJA }) {
+  const rangos = horarios.map((h) => [aMinutos(h.hora_inicio), aMinutos(h.hora_fin)]);
+  if (!rangos.length) return [];
 
-  const hoy = momento(ahora);
-  if (fecha < hoy.fecha || (fecha === hoy.fecha && inicio <= hoy.minuto)) return 'pasada';
-  if (ocupadas.includes(hora)) return 'ocupada';
-  return 'disponible';
+  const tomadas = new Set(ocupadas);
+  const desde = Math.min(...rangos.map(([a]) => a));
+  const hasta = Math.max(...rangos.map(([, b]) => b));
+  const hoy = hoyIso(ahora);
+  const minutoActual = ahora.getHours() * 60 + ahora.getMinutes();
+
+  const franjas = [];
+  for (let m = desde; m + paso <= hasta; m += paso) {
+    const inicio = aHora(m);
+    // Entre dos rangos (p. ej. el almuerzo 12:00–14:00) hay franjas, pero fuera de horario.
+    const dentro = rangos.some(([a, b]) => m >= a && m + paso <= b);
+    const pasada = fecha < hoy || (fecha === hoy && m <= minutoActual);
+    let estado = 'disponible';
+    if (!dentro) estado = 'fuera_de_horario';
+    else if (tomadas.has(inicio)) estado = 'ocupada';
+    else if (pasada) estado = 'pasada';
+    franjas.push({ inicio, fin: aHora(m + paso), estado });
+  }
+  return franjas;
 }

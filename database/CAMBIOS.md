@@ -51,6 +51,17 @@ que cambia es cómo se guardan.
 | B-08 | Tabla `password_reset` (enlaces de recuperación) | HU-01 / login | Tabla nueva |
 | B-09 | Más horarios de atención en los datos de demo | RN-02 | Datos |
 | B-10 | Restricciones `CHECK` en los valores cerrados | Integridad | Restricciones |
+| B-11 | Catálogo FDI completo en `diente` (52 piezas) — *fase D* | RF-PAC-04 | Datos |
+| B-12 | Tabla `solicitud_web` (solicitudes de la landing) — *fase D* | Landing / recepción | Tabla nueva |
+| — | `venta.id_servicio`: el backend la usa **si existe** (ver nota en B-12) | RF-PAG | Sin cambio |
+
+B-11 y B-12 están en **`database/migracion_fase_d.sql`**, que se aplica sobre la base que ya está
+en uso (v2 o la del equipo). Es idempotente: se puede ejecutar más de una vez sin duplicar nada.
+
+```bash
+mysqldump -u root -p dentalcare_bd > respaldo_antes_fase_d.sql   # 1. copia de seguridad
+mysql -u root -p dentalcare_bd < database/migracion_fase_d.sql   # 2. B-11 y B-12
+```
 
 ---
 
@@ -312,6 +323,40 @@ menos que el formulario, el usuario vería un error 500 incomprensible.
 MariaDB 10.4 (XAMPP) y MySQL 8.0.36, los aplican.
 
 ---
+
+## B-11 · Catálogo FDI completo de piezas dentales (fase D)
+
+**Problema.** La v1 traía solo 6 piezas en `diente`, y `odontograma.id_diente` es llave foránea a
+esa tabla. El odontograma del frontend dibuja las 32 piezas permanentes, pero un hallazgo en la
+pieza 17 fallaba con un error de llave foránea.
+
+**Cambio.** `INSERT IGNORE` de las 52 piezas de la notación FDI: 32 permanentes (11–48) y 20
+temporales (51–85). `id_diente` = `numero_fdi`, así el frontend envía directamente el número que
+ve en la pieza. Las 6 que ya existían no se tocan.
+
+**Verificación.** Aplicado dos veces seguidas sobre una copia de la base: la segunda vez no
+inserta nada (`SELECT COUNT(*) FROM diente` → 52). En la API, `POST /api/odontograma/:id` con la
+pieza 21 responde 201; con la pieza 19 (no existe en FDI) responde 400 con el error en el campo.
+
+## B-12 · Tabla `solicitud_web` (fase D)
+
+**Problema.** El formulario "Agendar cita" de la página pública (`index.html`) no tiene sesión,
+así que no puede crear una cita (no hay paciente, odontólogo ni hora). El backend guardaba esas
+solicitudes en un arreglo en memoria: se perdían al reiniciar el servidor.
+
+**Cambio.** Tabla `solicitud_web (id_solicitud, nombre, telefono, fecha_preferida, especialidad,
+sede, estado, fecha_creacion)` con `CHECK (estado IN ('PENDIENTE_LLAMADA','AGENDADA','DESCARTADA'))`.
+No es una cita: recepción llama a la persona y, si acepta, agenda la cita real con RN-02.
+
+**Dónde se usa.** `POST /api/citas/solicitud-web` (pública) la crea; `GET /api/citas/solicitudes-web`
+y `PATCH /api/citas/solicitudes-web/:id/estado` (permiso `GESTIONAR_PACIENTES`) alimentan la
+tarjeta "Solicitudes desde la web" del inicio de recepción y la campana de notificaciones.
+
+**Nota sobre `venta.id_servicio`.** La base del equipo ya tiene esta columna (`NOT NULL`, llave
+foránea a `servicio`); la v2 de este repositorio no. No se agregó a la migración, porque las ventas
+que ya existen no tienen tratamiento y habría que inventarlo. El repositorio de ventas mira una vez
+en `information_schema` si la columna existe: si existe, guarda y muestra el tratamiento de cada
+venta (y el formulario lo exige); si no, la venta funciona igual, solo sin tratamiento.
 
 ## No incluido en la v2 (pendientes conscientes)
 

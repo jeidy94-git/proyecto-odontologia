@@ -1,7 +1,7 @@
 {
   "name": "dentalcare-backend",
   "version": "1.0.0",
-  "description": "API de la landing DentalCare (Node.js + Express): GET /api/tratamientos y POST /api/citas",
+  "description": "API REST de DentalCare (Node.js + Express + MySQL dentalcare_bd): auth, pacientes, citas, historias, odontograma, ventas, catálogos, roles, usuarios y novedades",
   "private": true,
   "type": "module",
   "main": "src/server.js",
@@ -15,7 +15,9 @@
   "dependencies": {
     "bcryptjs": "3.0.3",
     "cors": "2.8.6",
+    "dotenv": "17.4.2",
     "express": "5.2.1",
-    "jsonwebtoken": "9.0.3"
+    "jsonwebtoken": "9.0.3",
+    "mysql2": "3.24.5"
   }
 }

@@ -24,8 +24,8 @@
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
-  // Backend Express (backend/): GET /api/tratamientos y POST /api/citas
-  const API_URL = 'http://localhost:3000/api';
+  // Backend Express (backend/). La URL la define js/api.js (se carga antes que este archivo).
+  const API_URL = window.DC?.api?.URL ?? 'http://localhost:3000/api';
 
   // Mismo corte que css/06-responsive.css
   const isDesktop = window.matchMedia('(min-width: 64em)'); // ≥ 1024px
@@ -274,10 +274,16 @@
     }
     // Aviso que se mostrará al guardar (el botón "Editar" usa uno distinto al de "Nuevo")
     dialog.dataset.toastPendiente = opener.dataset.dialogToast ?? '';
+    // Los módulos de js/modulos/ escuchan este evento para llenar el diálogo con el registro
+    // de la fila (opener) antes de mostrarlo. Si lo cancelan (preventDefault), no se abre.
+    const abrir = new CustomEvent('dc:abrir', { detail: { opener }, cancelable: true, bubbles: true });
+    if (!dialog.dispatchEvent(abrir)) return;
     dialog.showModal();
   }
 
   function closeDialog(button) {
+    // data-api: el botón hace una petición al backend; su módulo cierra el diálogo si sale bien.
+    if (button.hasAttribute('data-api')) return;
     document.getElementById(button.dataset.dialogClose)?.close();
     if (button.dataset.toast) showToast(button.dataset.toast);
   }
@@ -314,6 +320,8 @@
   function onAppSubmit(event) {
     const form = event.target;
     if (!form.matches('form[data-form], form[data-action="buscar"]')) return;
+    // data-api: el formulario lo envía su módulo (js/modulos/) al backend.
+    if (form.hasAttribute('data-api')) return;
     event.preventDefault();
     if (form.matches('[data-action="buscar"]')) return;
 
@@ -420,6 +428,9 @@
   }
 
   /* ---- Arranque --------------------------------------------------------- */
+
+  // Funciones que reutilizan js/ui.js y los módulos de cada pantalla.
+  window.DC = Object.assign(window.DC || {}, { nav: { showToast, hideToast, filtrarTabla, activateTab, openDialog } });
 
   initMobileMenu();
   initScrollSpy();

@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roles y permisos · DentalCare</title>
+    <meta name="description" content="Roles y permisos — DentalCare." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M11.5 8c-2.7 0-4.5 2.1-4.5 5 0 2.4 1 4 1.6 6.2.6 2.3.9 4.8 2.4 4.8 1.6 0 1.6-3.8 2.6-5.4.4-.7.8-.9 1.4-.9s1 .2 1.4.9c1 1.6 1 5.4 2.6 5.4 1.5 0 1.8-2.5 2.4-4.8.6-2.2 1.6-3.8 1.6-6.2 0-2.9-1.8-5-4.5-5-1.6 0-2.4.8-3.5.8S13.1 8 11.5 8z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../css/00-tokens.css" />
+    <link rel="stylesheet" href="../../css/01-base.css" />
+    <link rel="stylesheet" href="../../css/02-atoms.css" />
+    <link rel="stylesheet" href="../../css/03-molecules.css" />
+    <link rel="stylesheet" href="../../css/04-organisms.css" />
+    <link rel="stylesheet" href="../../css/05-templates.css" />
+    <link rel="stylesheet" href="../../css/06-responsive.css" />
+    <link rel="stylesheet" href="../../css/07-roles.css" />
+    <script defer src="../../js/api.js"></script>
+    <script defer src="../../js/navigation.js"></script>
+    <script defer src="../../js/ui.js"></script>
+    <script defer src="../../js/modulos/roles.js"></script>
+
+  </head>
+  <body data-role="ADMINISTRADOR">
+    <!-- Contenido escrito en HTML. js/*.js solo registra listeners (clics, filtros, envíos de formulario). -->
+    <svg xmlns="http://www.w3.org/2000/svg" id="dc-icon-sprite" class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="icon-home" viewBox="0 0 24 24">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24">
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="18" x2="20" y2="18"></line>
+      </symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+      <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></symbol>
+      <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+      <symbol id="icon-log-out" viewBox="0 0 24 24">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </symbol>
+      <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+        <path d="m12 19-7-7 7-7"></path>
+        <path d="M19 12H5"></path>
+      </symbol>
+      <symbol id="icon-more-vertical" viewBox="0 0 24 24">
+        <circle cx="12" cy="5" r="1"></circle>
+        <circle cx="12" cy="12" r="1"></circle>
+        <circle cx="12" cy="19" r="1"></circle>
+      </symbol>
+      <symbol id="icon-dashboard" viewBox="0 0 24 24">
+        <line x1="12" y1="20" x2="12" y2="10"></line>
+        <line x1="18" y1="20" x2="18" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="16"></line>
+      </symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </symbol>
+      <symbol id="icon-tooth" viewBox="0 0 24 24">
+        <path
+          d="M7 3C4.8 3 3 4.8 3 7.2c0 2 .8 3.3 1.5 4.6.6 1.2.9 2.6 1.1 4.2L6 20c.2 1.2 1 2 1.9 2 .9 0 1.4-.8 1.6-1.8l.7-3.6c.2-.9.9-1.6 1.8-1.6s1.6.7 1.8 1.6l.7 3.6c.2 1 .7 1.8 1.6 1.8.9 0 1.7-.8 1.9-2l.4-4c.2-1.6.5-3 1.1-4.2.7-1.3 1.5-2.6 1.5-4.6C21 4.8 19.2 3 17 3c-1.8 0-3 1-5 1S8.8 3 7 3Z"
+        ></path>
+      </symbol>
+      <symbol id="icon-file-text" viewBox="0 0 24 24">
+        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+      </symbol>
+      <symbol id="icon-clipboard" viewBox="0 0 24 24">
+        <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+      </symbol>
+      <symbol id="icon-credit-card" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+        <line x1="2" y1="10" x2="22" y2="10"></line>
+      </symbol>
+      <symbol id="icon-dollar" viewBox="0 0 24 24">
+        <line x1="12" y1="2" x2="12" y2="22"></line>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+      </symbol>
+      <symbol id="icon-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24">
+        <line x1="4" y1="21" x2="4" y2="14"></line>
+        <line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line>
+        <line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line>
+        <line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></symbol>
+      <symbol id="icon-bell" viewBox="0 0 24 24">
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </symbol>
+      <symbol id="icon-trending-up" viewBox="0 0 24 24">
+        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+        <polyline points="16 7 22 7 22 13"></polyline>
+      </symbol>
+      <symbol id="icon-trending-down" viewBox="0 0 24 24">
+        <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
+        <polyline points="16 17 22 17 22 11"></polyline>
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </symbol>
+      <symbol id="icon-filter" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M5 12h14"></path>
+        <path d="M12 5v14"></path>
+      </symbol>
+      <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18"></path>
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+      </symbol>
+      <symbol id="icon-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </symbol>
+      <symbol id="icon-eye-off" viewBox="0 0 24 24">
+        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+        <path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+        <line x1="2" y1="2" x2="22" y2="22"></line>
+      </symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24">
+        <path d="M18 6 6 18"></path>
+        <path d="m6 6 12 12"></path>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+      <symbol id="icon-mail" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+      </symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </symbol>
+      <symbol id="icon-phone" viewBox="0 0 24 24">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+        ></path>
+      </symbol>
+      <symbol id="icon-map-pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </symbol>
+      <symbol id="icon-id-card" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+        <circle cx="9" cy="10" r="2"></circle>
+        <path d="M15 8h2"></path>
+        <path d="M15 12h2"></path>
+        <path d="M7 16h10"></path>
+      </symbol>
+      <symbol id="icon-check-circle" viewBox="0 0 24 24">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </symbol>
+      <symbol id="icon-alert-circle" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </symbol>
+      <symbol id="icon-alert-triangle" viewBox="0 0 24 24">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 16v-4"></path>
+        <path d="M12 8h.01"></path>
+      </symbol>
+    </svg>
+    <div class="app-shell">
+      <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+      <div class="sidebar-wrap">
+        <div class="sidebar-overlay" data-sidebar-close></div>
+        <aside class="sidebar" id="app-sidebar" aria-label="Navegación principal">
+          <div class="sidebar__header">
+            <span class="sidebar__brand"
+              ><span class="sidebar__logo" aria-hidden="true"
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="icon"
+                  focusable="false"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-tooth"></use></svg></span
+              >DentalCare</span
+            ><button
+              type="button"
+              class="btn btn--ghost btn--icon-only sidebar__close"
+              aria-label="Cerrar menú"
+              title="Cerrar menú" data-sidebar-close>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="icon"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <use href="#icon-x"></use>
+              </svg>
+            </button>
+          </div>
+          <nav class="sidebar__nav" aria-label="Menú de Administrador">
+            <div class="sidebar__section">
+              <p class="sidebar__section-title" id="app-sidebar-sec-0">General</p>
+              <ul class="sidebar__list" role="list" aria-labelledby="app-sidebar-sec-0">
+                <li>
+                  <a class="sidebar__link" href="../../pages/admin/dashboard.html" data-nav-id="dashboard"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-dashboard"></use></svg
+                    ><span class="sidebar__label">Dashboard</span></a
+                  >
+                </li>
+                <li>
+                  <a class="sidebar__link" href="../../pages/admin/citas.html" data-nav-id="citas"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-calendar"></use></svg
+                    ><span class="sidebar__label">Citas</span></a
+                  >
+                </li>
+                <li>
+                  <a class="sidebar__link" href="../../pages/admin/pacientes.html" data-nav-id="pacientes"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-users"></use></svg
+                    ><span class="sidebar__label">Pacientes</span></a
+                  >
+                </li>
+                <li>
+                  <a class="sidebar__link" href="../../pages/admin/especialistas.html" data-nav-id="especialistas"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-user"></use></svg
+                    ><span class="sidebar__label">Especialistas</span></a
+                  >
+                </li>
+                <li>
+                  <a class="sidebar__link" href="../../pages/admin/servicios.html" data-nav-id="servicios"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-tooth"></use></svg
+                    ><span class="sidebar__label">Tratamientos</span></a
+                  >
+                </li>
+                <li>
+                  <a class="sidebar__link" href="../../pages/admin/pagos.html" data-nav-id="pagos"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-credit-card"></use></svg
+                    ><span class="sidebar__label">Pagos</span></a
+                  >
+                </li>
+                <li>
+                  <a class="sidebar__link" href="../../pages/admin/reportes.html" data-nav-id="reportes"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-file-text"></use></svg
+                    ><span class="sidebar__label">Reportes</span></a
+                  >
+                </li>
+                <li>
+                  <a class="sidebar__link is-active" href="../../pages/admin/roles.html" data-nav-id="roles" aria-current="page"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="icon"
+                      focusable="false"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-lock"></use></svg
+                    ><span class="sidebar__label">Roles y permisos</span></a
+                  >
+                </li>
+              </ul>
+            </div>
+          </nav>
+          <div class="sidebar__footer">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="icon"
+              focusable="false"
+              aria-hidden="true"
+            >
+              <use href="#icon-shield"></use></svg
+            ><span>Rol: <strong>Administrador</strong></span>
+          </div>
+        </aside>
+      </div>
+      <div class="app-shell__column">
+        <header class="topbar">
+          <div class="topbar__start">
+            <button
+              type="button"
+              class="btn btn--ghost btn--icon-only topbar__menu-toggle"
+              aria-label="Abrir menú de navegación"
+              title="Abrir menú de navegación"
+              aria-controls="app-sidebar"
+              aria-expanded="false" data-sidebar-open>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="icon"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <use href="#icon-menu"></use>
+              </svg></button
+            ><a class="topbar__brand" href="../../pages/admin/dashboard.html"
+              ><span class="topbar__logo" aria-hidden="true"
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="icon"
+                  focusable="false"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-tooth"></use></svg></span
+              ><span class="topbar__name">DentalCare</span></a
+            >
+          </div>
+          <div class="topbar__end">
+            <p class="topbar__date">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="icon"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <use href="#icon-calendar"></use></svg
+              ><time datetime="2026-10-26">Lunes, 26 de octubre de 2026</time>
+            </p>
+            <div class="topbar__popover-anchor">
+              <button
+                type="button"
+                class="btn btn--ghost btn--icon-only topbar__icon-btn"
+                aria-label="Notificaciones (3 sin leer)"
+                title="Notificaciones (3 sin leer)"
+                aria-expanded="false"
+                aria-controls="notif-1" data-menu-toggle="notif-1">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="icon"
+                  focusable="false"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-bell"></use></svg
+                ><span class="badge badge--count topbar__count" aria-hidden="true">3</span>
+              </button>
+              <div class="popover popover--notifications" id="notif-1" role="region" aria-label="Notificaciones">
+                <div class="popover__header">
+                  <p class="popover__title">Notificaciones</p>
+                  <button type="button" class="popover__action" data-action="leer-notificaciones">Marcar todas como leídas</button>
+                </div>
+                <ul class="notif-list" role="list">
+                  <li>
+                    <button type="button" class="notif-item notif-item--warning is-unread" data-action="leer-notificacion">
+                      <span class="notif-item__icon" aria-hidden="true"
+                        ><svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="icon"
+                          focusable="false"
+                          aria-hidden="true"
+                        >
+                          <use href="#icon-alert-triangle"></use></svg></span
+                      ><span class="notif-item__body"
+                        ><span class="notif-item__title">Cita cancelada<span class="u-visually-hidden"> (sin leer)</span></span
+                        ><span class="notif-item__message">Carolina Villa canceló su cita de ortodoncia.</span
+                        ><span class="notif-item__time">hace 24 minutos</span></span
+                      >
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="notif-item notif-item--info is-unread" data-action="leer-notificacion">
+                      <span class="notif-item__icon" aria-hidden="true"
+                        ><svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="icon"
+                          focusable="false"
+                          aria-hidden="true"
+                        >
+                          <use href="#icon-info"></use></svg></span
+                      ><span class="notif-item__body"
+                        ><span class="notif-item__title">Solicitud de cita<span class="u-visually-hidden"> (sin leer)</span></span
+                        ><span class="notif-item__message">Mateo Londoño solicitó una cita (pendiente de confirmación).</span
+                        ><span class="notif-item__time">hace 2 horas</span></span
+                      >
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="notif-item notif-item--success is-unread" data-action="leer-notificacion">
+                      <span class="notif-item__icon" aria-hidden="true"
+                        ><svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="icon"
+                          focusable="false"
+                          aria-hidden="true"
+                        >
+                          <use href="#icon-check-circle"></use></svg></span
+                      ><span class="notif-item__body"
+                        ><span class="notif-item__title">Pago registrado<span class="u-visually-hidden"> (sin leer)</span></span
+                        ><span class="notif-item__message">Abono de $ 150.000 a la venta #5.</span
+                        ><span class="notif-item__time">hace 5 horas</span></span
+                      >
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="notif-item notif-item--info" data-action="leer-notificacion">
+                      <span class="notif-item__icon" aria-hidden="true"
+                        ><svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="icon"
+                          focusable="false"
+                          aria-hidden="true"
+                        >
+                          <use href="#icon-info"></use></svg></span
+                      ><span class="notif-item__body"
+                        ><span class="notif-item__title">Novedad operativa</span
+                        ><span class="notif-item__message">Falla técnica en lámpara de fotocurado (Consultorio 1).</span
+                        ><span class="notif-item__time">ayer</span></span
+                      >
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="topbar__popover-anchor">
+              <button
+                type="button"
+                class="topbar__profile"
+                aria-label="Menú de usuario: Laura Gómez"
+                aria-expanded="false"
+                aria-controls="profile-2" data-menu-toggle="profile-2">
+                <span class="avatar avatar--sm avatar--tone-5" title="Laura Gómez" role="img" aria-label="Laura Gómez"
+                  ><span aria-hidden="true">LG</span></span
+                ><span class="topbar__user" aria-hidden="true"
+                  ><span class="topbar__user-name">Laura Gómez</span><span class="topbar__user-role">Administrador</span></span
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="icon topbar__chevron"
+                  focusable="false"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-chevron-down"></use>
+                </svg>
+              </button>
+              <div class="popover popover--profile" id="profile-2">
+                <div class="popover__user">
+                  <p class="popover__title">Laura Gómez</p>
+                  <p class="popover__meta">admin@dentalcare.com</p>
+                  <span class="badge badge--primary badge--sm">Administrador</span>
+                </div>
+                <ul class="popover__menu" role="list">
+                  <li>
+                    <a href="../../login.html" class="popover__item popover__item--danger">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                        focusable="false"
+                        aria-hidden="true"
+                      >
+                        <use href="#icon-log-out"></use></svg
+                      >Cerrar sesión
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main id="contenido-principal" class="app-shell__main" tabindex="-1">
+          <div class="app-shell__content">
+            <div class="page-header">
+              <nav class="breadcrumbs" aria-label="Ruta de navegación">
+                <ol class="breadcrumbs__list">
+                  <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../pages/admin/dashboard.html">Inicio</a></li>
+                  <li class="breadcrumbs__item">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon breadcrumbs__sep" focusable="false" aria-hidden="true"><use href="#icon-chevron-right"></use></svg><span class="breadcrumbs__current" aria-current="page">Roles y permisos</span>
+                  </li>
+                </ol>
+              </nav>
+              <div class="page-header__row">
+                <div class="page-header__text">
+                  <h1 class="page-header__title">Roles y permisos</h1>
+                  <p class="page-header__subtitle">Define qué puede hacer cada perfil en el sistema. Al inactivar un rol también se inactivan sus usuarios.</p>
+                </div>
+                <div class="page-header__actions" hidden=""></div>
+              </div>
+            </div>
+            <div class="app-shell__body">
+              <div class="data-table" id="tabla-roles">
+                <div class="data-table__toolbar">
+                  <form role="search" class="search-bar" data-action="buscar">
+                    <label for="search-roles" class="u-visually-hidden">Buscar rol</label
+                    ><span class="input-wrap"
+                      ><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-search"></use></svg><input
+                        id="search-roles"
+                        name="search-roles"
+                        type="search"
+                        value=""
+                        placeholder="Nombre o descripción…"
+                        class="input search-bar__input"
+                        autocomplete="off"
+                        data-action="buscar" /></span
+                    ><button type="button" class="btn btn--ghost btn--sm btn--icon-only search-bar__clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" data-action="limpiar-busqueda"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+                  </form>
+                  <div class="data-table__toolbar-end">
+                    <p class="data-table__status" aria-live="polite"><span class="data-table__count">5</span> de <span data-roles-total>5</span> registros</p>
+                    <button type="button" class="btn btn--primary" data-rol-accion="nuevo">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-plus"></use></svg><span class="btn__label">Nuevo rol</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="data-table__chips" role="radiogroup" aria-label="Filtrar por estado">
+                  <label class="chip" title="Todos"
+                    ><input type="radio" name="filtro-roles" class="chip__radio" data-action="filtrar" value="" checked="" /><span>Todos</span
+                    ><span class="chip__count" data-roles-conteo="">5</span></label
+                  ><label class="chip" title="Activos"
+                    ><input type="radio" name="filtro-roles" class="chip__radio" data-action="filtrar" value="ACTIVO" /><span>Activos</span
+                    ><span class="chip__count" data-roles-conteo="ACTIVO">4</span></label
+                  ><label class="chip" title="Inactivos"
+                    ><input type="radio" name="filtro-roles" class="chip__radio" data-action="filtrar" value="INACTIVO" /><span>Inactivos</span
+                    ><span class="chip__count" data-roles-conteo="INACTIVO">1</span></label
+                  >
+                </div>
+                <div class="data-table__scroll" role="region" aria-labelledby="dt-caption-roles" tabindex="0">
+                  <table class="data-table__table roles-tabla">
+                    <caption id="dt-caption-roles" class="u-visually-hidden">
+                      Roles del sistema con sus permisos y usuarios
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Rol</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col" class="is-right">Permisos</th>
+                        <th scope="col">Usuarios</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="is-right"><span class="u-visually-hidden">Acciones</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        data-key="1"
+                        data-filtro="ACTIVO"
+                        data-buscar="administrador acceso total: configuracion, catalogos, pagos y reportes."
+                        data-registro='{"id_rol": 1, "nombre": "Administrador", "descripcion": "Acceso total: configuración, catálogos, pagos y reportes.", "estado": "ACTIVO", "permisos": ["CREAR_CITA", "CANCELAR_CITA", "VER_HISTORIA_CLINICA", "EDITAR_HISTORIA_CLINICA", "GESTIONAR_PACIENTES", "REGISTRAR_PAGO", "GESTIONAR_SERVICIOS", "GESTIONAR_ESPECIALISTAS", "REGISTRAR_NOVEDAD", "GESTIONAR_NOVEDADES", "GESTIONAR_USUARIOS"], "usuarios": [{"nombre": "Laura Gómez", "email": "admin@dentalcare.com", "estado": "ACTIVO"}], "protegido": true}'
+                      >
+                        <td data-label="Rol"><strong data-campo="nombre">Administrador</strong></td>
+                        <td data-label="Descripción" data-campo="descripcion">Acceso total: configuración, catálogos, pagos y reportes.</td>
+                        <td class="is-right" data-label="Permisos" data-campo="permisos">11 de 11</td>
+                        <td data-label="Usuarios" data-campo="usuarios">Activos: 1 de 1</td>
+                        <td data-label="Estado" data-campo="estado"><span class="badge badge--success badge--sm" data-estado="ACTIVO"><span class="badge__dot" aria-hidden="true"></span>Activo</span></td>
+                        <td class="is-right data-table__actions">
+                          <div class="data-table__action-group">
+                            <button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Ver detalle: Administrador" title="Ver detalle: Administrador" data-rol-accion="ver"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Editar: Administrador" title="Editar: Administrador" data-rol-accion="editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-edit"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Inactivar: Administrador" disabled="" title="El rol Administrador no se puede inactivar" data-rol-accion="estado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye-off"></use></svg></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr
+                        data-key="2"
+                        data-filtro="ACTIVO"
+                        data-buscar="asistente recepcion: agenda citas, registra pacientes, pagos y novedades."
+                        data-registro='{"id_rol": 2, "nombre": "Asistente", "descripcion": "Recepción: agenda citas, registra pacientes, pagos y novedades.", "estado": "ACTIVO", "permisos": ["CREAR_CITA", "CANCELAR_CITA", "REGISTRAR_PAGO", "GESTIONAR_PACIENTES", "REGISTRAR_NOVEDAD"], "usuarios": [{"nombre": "Carlos Pérez", "email": "recepcion@dentalcare.com", "estado": "ACTIVO"}]}'
+                      >
+                        <td data-label="Rol"><strong data-campo="nombre">Asistente</strong></td>
+                        <td data-label="Descripción" data-campo="descripcion">Recepción: agenda citas, registra pacientes, pagos y novedades.</td>
+                        <td class="is-right" data-label="Permisos" data-campo="permisos">5 de 11</td>
+                        <td data-label="Usuarios" data-campo="usuarios">Activos: 1 de 1</td>
+                        <td data-label="Estado" data-campo="estado"><span class="badge badge--success badge--sm" data-estado="ACTIVO"><span class="badge__dot" aria-hidden="true"></span>Activo</span></td>
+                        <td class="is-right data-table__actions">
+                          <div class="data-table__action-group">
+                            <button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Ver detalle: Asistente" title="Ver detalle: Asistente" data-rol-accion="ver"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Editar: Asistente" title="Editar: Asistente" data-rol-accion="editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-edit"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Inactivar: Asistente" title="Inactivar: Asistente" data-rol-accion="estado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye-off"></use></svg></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr
+                        data-key="3"
+                        data-filtro="ACTIVO"
+                        data-buscar="doctor odontologos: agenda propia, historia clinica y odontograma."
+                        data-registro='{"id_rol": 3, "nombre": "Doctor", "descripcion": "Odontólogos: agenda propia, historia clínica y odontograma.", "estado": "ACTIVO", "permisos": ["CREAR_CITA", "CANCELAR_CITA", "VER_HISTORIA_CLINICA", "EDITAR_HISTORIA_CLINICA", "REGISTRAR_NOVEDAD"], "usuarios": [{"nombre": "Dr. Roberto Martínez", "email": "dr.roberto@dentalcare.com", "estado": "ACTIVO"}, {"nombre": "Dra. Sofía López", "email": "dra.sofia@dentalcare.com", "estado": "ACTIVO"}, {"nombre": "Dr. Andrés Ramírez", "email": "dr.andres@dentalcare.com", "estado": "ACTIVO"}]}'
+                      >
+                        <td data-label="Rol"><strong data-campo="nombre">Doctor</strong></td>
+                        <td data-label="Descripción" data-campo="descripcion">Odontólogos: agenda propia, historia clínica y odontograma.</td>
+                        <td class="is-right" data-label="Permisos" data-campo="permisos">5 de 11</td>
+                        <td data-label="Usuarios" data-campo="usuarios">Activos: 3 de 3</td>
+                        <td data-label="Estado" data-campo="estado"><span class="badge badge--success badge--sm" data-estado="ACTIVO"><span class="badge__dot" aria-hidden="true"></span>Activo</span></td>
+                        <td class="is-right data-table__actions">
+                          <div class="data-table__action-group">
+                            <button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Ver detalle: Doctor" title="Ver detalle: Doctor" data-rol-accion="ver"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Editar: Doctor" title="Editar: Doctor" data-rol-accion="editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-edit"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Inactivar: Doctor" title="Inactivar: Doctor" data-rol-accion="estado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye-off"></use></svg></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr
+                        data-key="4"
+                        data-filtro="ACTIVO"
+                        data-buscar="paciente portal del paciente: solicita y cancela sus propias citas."
+                        data-registro='{"id_rol": 4, "nombre": "Paciente", "descripcion": "Portal del paciente: solicita y cancela sus propias citas.", "estado": "ACTIVO", "permisos": ["CREAR_CITA", "CANCELAR_CITA"], "usuarios": [{"nombre": "Andrés Galvis", "email": "andres.galvis@gmail.com", "estado": "ACTIVO"}, {"nombre": "Carolina Villa", "email": "carolina.villa@hotmail.com", "estado": "ACTIVO"}]}'
+                      >
+                        <td data-label="Rol"><strong data-campo="nombre">Paciente</strong></td>
+                        <td data-label="Descripción" data-campo="descripcion">Portal del paciente: solicita y cancela sus propias citas.</td>
+                        <td class="is-right" data-label="Permisos" data-campo="permisos">2 de 11</td>
+                        <td data-label="Usuarios" data-campo="usuarios">Activos: 2 de 2</td>
+                        <td data-label="Estado" data-campo="estado"><span class="badge badge--success badge--sm" data-estado="ACTIVO"><span class="badge__dot" aria-hidden="true"></span>Activo</span></td>
+                        <td class="is-right data-table__actions">
+                          <div class="data-table__action-group">
+                            <button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Ver detalle: Paciente" title="Ver detalle: Paciente" data-rol-accion="ver"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Editar: Paciente" title="Editar: Paciente" data-rol-accion="editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-edit"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Inactivar: Paciente" title="Inactivar: Paciente" data-rol-accion="estado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye-off"></use></svg></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr
+                        data-key="5"
+                        data-filtro="INACTIVO"
+                        data-buscar="auxiliar de facturacion rol de prueba para caja (sin uso actual)."
+                        data-registro='{"id_rol": 5, "nombre": "Auxiliar de facturación", "descripcion": "Rol de prueba para caja (sin uso actual).", "estado": "INACTIVO", "permisos": ["REGISTRAR_PAGO"], "usuarios": [{"nombre": "Valentina Ríos", "email": "caja@dentalcare.com", "estado": "INACTIVO"}]}'
+                      >
+                        <td data-label="Rol"><strong data-campo="nombre">Auxiliar de facturación</strong></td>
+                        <td data-label="Descripción" data-campo="descripcion">Rol de prueba para caja (sin uso actual).</td>
+                        <td class="is-right" data-label="Permisos" data-campo="permisos">1 de 11</td>
+                        <td data-label="Usuarios" data-campo="usuarios">Activos: 0 de 1</td>
+                        <td data-label="Estado" data-campo="estado"><span class="badge badge--danger badge--sm" data-estado="INACTIVO"><span class="badge__dot" aria-hidden="true"></span>Inactivo</span></td>
+                        <td class="is-right data-table__actions">
+                          <div class="data-table__action-group">
+                            <button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Ver detalle: Auxiliar de facturación" title="Ver detalle: Auxiliar de facturación" data-rol-accion="ver"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Editar: Auxiliar de facturación" title="Editar: Auxiliar de facturación" data-rol-accion="editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-edit"></use></svg></button
+                            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Activar: Auxiliar de facturación" title="Activar: Auxiliar de facturación" data-rol-accion="estado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye"></use></svg></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr class="data-table__sin-resultados">
+                        <td colspan="6" class="data-table__empty">No hay registros que coincidan con la búsqueda o el filtro.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Fila que roles.js copia al crear un rol (mismo marcado que las filas de arriba) -->
+    <template id="tpl-fila-rol">
+      <tr data-key="" data-filtro="ACTIVO" data-buscar="" data-registro="">
+        <td data-label="Rol"><strong data-campo="nombre"></strong></td>
+        <td data-label="Descripción" data-campo="descripcion"></td>
+        <td class="is-right" data-label="Permisos" data-campo="permisos"></td>
+        <td data-label="Usuarios" data-campo="usuarios"></td>
+        <td data-label="Estado" data-campo="estado"></td>
+        <td class="is-right data-table__actions">
+          <div class="data-table__action-group">
+            <button type="button" class="btn btn--ghost btn--sm btn--icon-only" data-rol-accion="ver"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye"></use></svg></button
+            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" data-rol-accion="editar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-edit"></use></svg></button
+            ><button type="button" class="btn btn--ghost btn--sm btn--icon-only" data-rol-accion="estado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-eye-off"></use></svg></button>
+          </div>
+        </td>
+      </tr>
+    </template>
+    <template id="tpl-badge-ACTIVO"><span class="badge badge--success badge--sm" data-estado="ACTIVO"><span class="badge__dot" aria-hidden="true"></span>Activo</span></template>
+    <template id="tpl-badge-INACTIVO"><span class="badge badge--danger badge--sm" data-estado="INACTIVO"><span class="badge__dot" aria-hidden="true"></span>Inactivo</span></template>
+
+    <!-- Crear / editar rol (RF-ROL-01, RF-ROL-07) -->
+    <dialog class="dialog modal-form modal-form--lg" aria-labelledby="dlg-rol-titulo" id="dlg-rol">
+      <div class="modal-form__header">
+        <div>
+          <h2 id="dlg-rol-titulo" class="modal-form__title solo-nuevo">Nuevo rol</h2>
+          <h2 class="modal-form__title solo-editar">Editar rol</h2>
+          <p class="modal-form__description">Marca los permisos que tendrá el rol. Los usuarios con este rol solo verán esas funciones.</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--icon-only" aria-label="Cerrar" title="Cerrar" data-dialog-close="dlg-rol"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+      </div>
+      <form class="modal-form__form" data-rol-form="" novalidate="">
+        <input type="hidden" name="id_rol" value="" />
+        <div class="modal-form__body">
+          <div class="modal-form__error" role="alert" data-rol-error></div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="label" for="rol-nombre"
+                >Nombre del rol<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label
+              ><input
+                id="rol-nombre"
+                name="nombre"
+                type="text"
+                class="input"
+                required=""
+                maxlength="40"
+                autocomplete="off"
+                aria-describedby="rol-nombre-hint rol-nombre-error"
+              />
+              <p id="rol-nombre-hint" class="field__hint">Máximo 40 caracteres. No puede repetirse.</p>
+              <p id="rol-nombre-error" class="field__error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="label" for="rol-descripcion">Descripción<span class="label__optional">(opcional)</span></label
+              ><textarea id="rol-descripcion" name="descripcion" rows="2" class="textarea" maxlength="200"></textarea>
+            </div>
+          </div>
+          <fieldset class="roles-permisos" aria-describedby="rol-permisos-error">
+            <legend class="label">Permisos<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio, al menos uno)</span>
+              <span class="roles-permisos__conteo text-muted">(<span data-permisos-conteo>0</span> de 11 seleccionados)</span></legend>
+            <div class="roles-permisos__grid">
+              <fieldset class="roles-permisos__grupo">
+                <legend class="roles-permisos__modulo">Citas</legend>
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="CREAR_CITA" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Crear citas</span></label
+                >
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="CANCELAR_CITA" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Cancelar citas</span></label
+                >
+              </fieldset>
+              <fieldset class="roles-permisos__grupo">
+                <legend class="roles-permisos__modulo">Historia clínica</legend>
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="VER_HISTORIA_CLINICA" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Ver historia clínica</span></label
+                >
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="EDITAR_HISTORIA_CLINICA" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Editar historia clínica y odontograma</span></label
+                >
+              </fieldset>
+              <fieldset class="roles-permisos__grupo">
+                <legend class="roles-permisos__modulo">Pacientes</legend>
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="GESTIONAR_PACIENTES" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Registrar y editar pacientes</span></label
+                >
+              </fieldset>
+              <fieldset class="roles-permisos__grupo">
+                <legend class="roles-permisos__modulo">Pagos</legend>
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="REGISTRAR_PAGO" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Registrar pagos y abonos</span></label
+                >
+              </fieldset>
+              <fieldset class="roles-permisos__grupo">
+                <legend class="roles-permisos__modulo">Catálogos</legend>
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="GESTIONAR_SERVICIOS" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Gestionar tratamientos</span></label
+                >
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="GESTIONAR_ESPECIALISTAS" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Gestionar especialistas</span></label
+                >
+              </fieldset>
+              <fieldset class="roles-permisos__grupo">
+                <legend class="roles-permisos__modulo">Novedades</legend>
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="REGISTRAR_NOVEDAD" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Registrar novedades</span></label
+                >
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="GESTIONAR_NOVEDADES" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Gestionar novedades</span></label
+                >
+              </fieldset>
+              <fieldset class="roles-permisos__grupo">
+                <legend class="roles-permisos__modulo">Configuración</legend>
+                <label class="check"
+                  ><input type="checkbox" class="check__input" name="permisos" value="GESTIONAR_USUARIOS" /><span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg></span
+                  ><span>Gestionar usuarios, roles y permisos</span></label
+                >
+              </fieldset>
+            </div>
+            <p id="rol-permisos-error" class="field__error" aria-live="polite"></p>
+          </fieldset>
+        </div>
+        <div class="modal-form__footer">
+          <button type="button" class="btn btn--outline" data-dialog-close="dlg-rol"><span class="btn__label">Cancelar</span></button
+          ><button type="submit" class="btn btn--primary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span class="btn__label solo-nuevo">Crear rol</span><span class="btn__label solo-editar">Guardar cambios</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Detalle del rol (RF-ROL-02, RF-ROL-07) -->
+    <dialog class="dialog modal-form modal-form--md" aria-labelledby="dlg-detalle-titulo" id="dlg-rol-detalle">
+      <div class="modal-form__header">
+        <div>
+          <h2 id="dlg-detalle-titulo" class="modal-form__title" data-detalle="nombre">Rol</h2>
+          <p class="modal-form__description" data-detalle="descripcion"></p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--icon-only" aria-label="Cerrar" title="Cerrar" data-dialog-close="dlg-rol-detalle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+      </div>
+      <div class="modal-form__body">
+        <p class="u-row"><span data-detalle="estado"></span><span class="text-muted" data-detalle="resumen"></span></p>
+        <section aria-labelledby="detalle-permisos-titulo">
+          <h3 id="detalle-permisos-titulo" class="roles-detalle__titulo">Permisos por módulo</h3>
+          <div class="roles-detalle__grid">
+              <div class="roles-detalle__grupo" data-modulo>
+                <p class="roles-permisos__modulo">Citas</p>
+                <ul class="roles-detalle__lista" role="list">
+                  <li class="roles-detalle__permiso" data-permiso="CREAR_CITA"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Crear citas</span></li>
+                  <li class="roles-detalle__permiso" data-permiso="CANCELAR_CITA"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Cancelar citas</span></li>
+                </ul>
+              </div>
+              <div class="roles-detalle__grupo" data-modulo>
+                <p class="roles-permisos__modulo">Historia clínica</p>
+                <ul class="roles-detalle__lista" role="list">
+                  <li class="roles-detalle__permiso" data-permiso="VER_HISTORIA_CLINICA"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Ver historia clínica</span></li>
+                  <li class="roles-detalle__permiso" data-permiso="EDITAR_HISTORIA_CLINICA"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Editar historia clínica y odontograma</span></li>
+                </ul>
+              </div>
+              <div class="roles-detalle__grupo" data-modulo>
+                <p class="roles-permisos__modulo">Pacientes</p>
+                <ul class="roles-detalle__lista" role="list">
+                  <li class="roles-detalle__permiso" data-permiso="GESTIONAR_PACIENTES"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Registrar y editar pacientes</span></li>
+                </ul>
+              </div>
+              <div class="roles-detalle__grupo" data-modulo>
+                <p class="roles-permisos__modulo">Pagos</p>
+                <ul class="roles-detalle__lista" role="list">
+                  <li class="roles-detalle__permiso" data-permiso="REGISTRAR_PAGO"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Registrar pagos y abonos</span></li>
+                </ul>
+              </div>
+              <div class="roles-detalle__grupo" data-modulo>
+                <p class="roles-permisos__modulo">Catálogos</p>
+                <ul class="roles-detalle__lista" role="list">
+                  <li class="roles-detalle__permiso" data-permiso="GESTIONAR_SERVICIOS"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Gestionar tratamientos</span></li>
+                  <li class="roles-detalle__permiso" data-permiso="GESTIONAR_ESPECIALISTAS"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Gestionar especialistas</span></li>
+                </ul>
+              </div>
+              <div class="roles-detalle__grupo" data-modulo>
+                <p class="roles-permisos__modulo">Novedades</p>
+                <ul class="roles-detalle__lista" role="list">
+                  <li class="roles-detalle__permiso" data-permiso="REGISTRAR_NOVEDAD"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Registrar novedades</span></li>
+                  <li class="roles-detalle__permiso" data-permiso="GESTIONAR_NOVEDADES"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Gestionar novedades</span></li>
+                </ul>
+              </div>
+              <div class="roles-detalle__grupo" data-modulo>
+                <p class="roles-permisos__modulo">Configuración</p>
+                <ul class="roles-detalle__lista" role="list">
+                  <li class="roles-detalle__permiso" data-permiso="GESTIONAR_USUARIOS"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span>Gestionar usuarios, roles y permisos</span></li>
+                </ul>
+              </div>
+          </div>
+        </section>
+        <section aria-labelledby="detalle-usuarios-titulo">
+          <h3 id="detalle-usuarios-titulo" class="roles-detalle__titulo">Usuarios asignados</h3>
+          <ul class="roles-detalle__usuarios" role="list" data-detalle="usuarios"></ul>
+          <p class="text-muted roles-detalle__vacio" data-detalle="sin-usuarios">Ningún usuario tiene este rol.</p>
+        </section>
+      </div>
+      <div class="modal-form__footer">
+        <button type="button" class="btn btn--outline" data-dialog-close="dlg-rol-detalle"><span class="btn__label">Cerrar</span></button>
+      </div>
+    </dialog>
+    <template id="tpl-usuario-rol">
+      <li class="roles-detalle__usuario"><span><strong data-usuario="nombre"></strong> <span class="text-muted" data-usuario="email"></span></span><span><span data-usuario="estado"></span> <button type="button" class="btn btn--ghost btn--sm" data-usuario-accion><span class="btn__label">Activar</span></button></span></li>
+    </template>
+
+    <!-- Confirmar cambio de estado (RF-ROL-06 · RN-03) -->
+    <dialog class="dialog dialog--danger" aria-labelledby="dlg-estado-titulo" aria-describedby="dlg-estado-mensaje" id="dlg-rol-estado">
+      <div class="dialog__panel">
+        <span class="dialog__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg></span>
+        <div class="dialog__content">
+          <h2 id="dlg-estado-titulo" class="dialog__title" data-estado-titulo>Inactivar rol</h2>
+          <div id="dlg-estado-mensaje" class="dialog__message" data-estado-mensaje></div>
+          <p class="dialog__error" role="alert"></p>
+        </div>
+        <div class="dialog__actions">
+          <button type="button" class="btn btn--outline" data-dialog-close="dlg-rol-estado"><span class="btn__label">Cancelar</span></button
+          ><button type="button" class="btn btn--danger" data-rol-confirmar-estado=""><span class="btn__label" data-estado-boton>Inactivar</span></button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast-region" aria-live="polite">
+      <div class="toast toast--success" id="toast-rol-creado">
+        <span class="toast__icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check-circle"></use></svg></span>
+        <div class="toast__body">
+          <p class="toast__title">Rol creado</p>
+          <p class="toast__message" data-toast-mensaje>El rol quedó disponible para asignar a usuarios.</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm btn--icon-only toast__close" aria-label="Cerrar notificación" title="Cerrar notificación" data-toast-close="toast-rol-creado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+      </div>
+      <div class="toast toast--success" id="toast-rol-actualizado">
+        <span class="toast__icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check-circle"></use></svg></span>
+        <div class="toast__body">
+          <p class="toast__title">Rol actualizado</p>
+          <p class="toast__message" data-toast-mensaje>Los cambios quedaron guardados.</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm btn--icon-only toast__close" aria-label="Cerrar notificación" title="Cerrar notificación" data-toast-close="toast-rol-actualizado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+      </div>
+      <div class="toast toast--success" id="toast-rol-estado">
+        <span class="toast__icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check-circle"></use></svg></span>
+        <div class="toast__body">
+          <p class="toast__title">Estado actualizado</p>
+          <p class="toast__message" data-toast-mensaje>El cambio de estado quedó guardado.</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm btn--icon-only toast__close" aria-label="Cerrar notificación" title="Cerrar notificación" data-toast-close="toast-rol-estado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+      </div>
+    </div>
+  </body>
+</html>
