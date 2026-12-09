@@ -2,14 +2,6 @@
 
 Historial del proyecto por versión y fase. Los cambios de la base de datos están detallados en [`database/CAMBIOS.md`](database/CAMBIOS.md).
 
-## [Sin publicar] — rama `refactor/templates-sin-innerhtml`
-
-### Cambiado
-- La estructura de átomos, moléculas y organismos que antes armaba JavaScript con texto ahora está maquetada en `<template>` dentro de archivos fijos de `partials/`: `ui.html` (íconos, botones, insignias, avisos, notificaciones, listas), `citas.html` (calendario), `historia.html` (odontograma y consultas), `inicio.html` y `pagos.html`.
-- `js/ui.js` descarga esos parciales con `fetch` + `DOMParser`, y los módulos los clonan con `content.cloneNode(true)`. Solo rellenan `textContent`, atributos y clases.
-- Parciales añadidos después: `landing.html` (insignias y fila «Incluye» de la página pública) y `reportes.html` (piezas SVG de las gráficas —guía, barra, categoría, enlace— y la fila de su tabla equivalente). En `ui.html` se agregaron `tpl-mensaje-destacado` (mensajes de confirmación con el nombre en negrita) y `tpl-error-formulario` (error del login).
-- Ningún archivo de `js/` usa `innerHTML`, `insertAdjacentHTML`, `outerHTML` ni `createElement`.
-
 ## [1.0.0] — 2026-12-09
 
 Primera entrega: Fase D, con el frontend conectado al backend y a MySQL.
@@ -25,9 +17,12 @@ Primera entrega: Fase D, con el frontend conectado al backend y a MySQL.
 ### Cambiado
 - `README.md` actualizado a la Fase D (MySQL, variables de entorno, ejecución y pruebas).
 - `backend/README.md`: la introducción y la ejecución ahora describen MySQL en lugar de los datos en memoria.
+- Refactor sin `innerHTML` (rama `refactor/templates-sin-innerhtml`, PR #18): la estructura de átomos, moléculas y organismos que antes armaba JavaScript con texto ahora está maquetada en `<template>` dentro de archivos fijos de `partials/`: `ui.html` (íconos, botones, insignias, avisos, notificaciones, listas), `citas.html` (calendario), `historia.html` (odontograma y consultas), `inicio.html` y `pagos.html`.
+  - `js/ui.js` descarga esos parciales con `fetch` + `DOMParser`, y los módulos los clonan con `content.cloneNode(true)`. Solo rellenan `textContent`, atributos y clases.
+  - Parciales añadidos después: `landing.html` (insignias y fila «Incluye» de la página pública) y `reportes.html` (piezas SVG de las gráficas —guía, barra, categoría, enlace— y la fila de su tabla equivalente). En `ui.html` se agregaron `tpl-mensaje-destacado` (mensajes de confirmación con el nombre en negrita) y `tpl-error-formulario` (error del login).
+  - Ningún archivo de `js/` usa `innerHTML`, `insertAdjacentHTML`, `outerHTML` ni `createElement`.
 
 ### Pendiente conocido
-- Varias pantallas arman HTML con `innerHTML` en `js/`. Se corregirá en la rama `refactor/templates-sin-innerhtml` clonando elementos `<template>`.
 - Historias sin implementar, listadas en el `tasks.md` de cada spec (por ejemplo, `011-insumos` y la recuperación de contraseña).
 
 ## Fase D — Integración frontend ↔ backend ↔ MySQL (`1b6058a`)
