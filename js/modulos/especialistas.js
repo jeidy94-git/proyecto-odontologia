@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const { api, ui } = window.DC;
-  const { $, $$, fmt, esc } = ui;
+  const { $, $$, fmt } = ui;
   const tabla = $('table');
   let especialistas = [];
 
@@ -98,9 +98,13 @@
     if (!e) return;
     const activo = e.estado === 'ACTIVO';
     $('.dialog__title', dlgEstado).textContent = activo ? 'Inactivar especialista' : 'Activar especialista';
-    $('.dialog__message', dlgEstado).innerHTML = activo
-      ? `<strong>${esc(e.nombre)}</strong> no podrá ingresar ni aparecerá para agendar citas nuevas. Sus citas e historias se conservan.`
-      : `<strong>${esc(e.nombre)}</strong> podrá volver a ingresar y recibir citas en su horario.`;
+    $('.dialog__message', dlgEstado).replaceChildren(
+      ui.mensajeDestacado(
+        '',
+        e.nombre,
+        activo ? ' no podrá ingresar ni aparecerá para agendar citas nuevas. Sus citas e historias se conservan.' : ' podrá volver a ingresar y recibir citas en su horario.',
+      ),
+    );
     $('.btn__label', btnEstado).textContent = activo ? 'Inactivar' : 'Activar';
     btnEstado.classList.toggle('btn--danger', activo);
     btnEstado.classList.toggle('btn--primary', !activo);
@@ -118,13 +122,8 @@
     $('.modal-form__title', dlgHorarios).textContent = `Horario de ${e.nombre}`;
     const lista = $('.item-list', dlgHorarios);
     lista.setAttribute('aria-label', `Horarios de ${e.nombre}`);
-    lista.innerHTML = '';
-    if (!e.horarios.length) {
-      const li = document.createElement('li');
-      li.className = 'item-list__item';
-      li.innerHTML = '<span class="item-list__main"><span class="item-list__meta">Aún no tiene horario: no se le pueden agendar citas.</span></span>';
-      lista.append(li);
-    }
+    lista.replaceChildren();
+    if (!e.horarios.length) lista.append(ui.itemMensaje('Aún no tiene horario: no se le pueden agendar citas.'));
     for (const h of e.horarios) {
       const li = plantillaItem.cloneNode(true);
       li.dataset.key = h.id_horario;

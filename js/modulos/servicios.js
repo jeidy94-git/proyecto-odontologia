@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { api, ui } = window.DC;
-  const { $, fmt, esc } = ui;
+  const { $, fmt } = ui;
   const tabla = $('table');
   let servicios = [];
 
@@ -76,7 +76,7 @@
   dlgEliminar?.addEventListener('dc:abrir', () => {
     const s = dlgEliminar._registro;
     const msg = $('.dialog__message', dlgEliminar);
-    if (s && msg) msg.innerHTML = `¿Eliminar el tratamiento <strong>${esc(s.nombre_servicio)}</strong>? Si ya se usó en citas o ventas no se podrá eliminar; en ese caso, inactívalo.`;
+    if (s && msg) msg.replaceChildren(ui.mensajeDestacado('¿Eliminar el tratamiento ', s.nombre_servicio, '? Si ya se usó en citas o ventas no se podrá eliminar; en ese caso, inactívalo.'));
   });
   ui.accion($('#dlg-eliminar [data-toast]'), async ({ registro }) => {
     await api.del(`/servicios/${registro.id_servicio}`);

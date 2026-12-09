@@ -229,6 +229,9 @@
     nav().openDialog(abridor);
   }
 
+  /** Mensaje con un nombre en negrita (#tpl-mensaje-destacado): "¿Eliminar el tratamiento **X**? …" */
+  const mensajeDestacado = (antes, destacado, despues) => rellenar(clonar('tpl-mensaje-destacado'), { antes, destacado, despues });
+
   /** Texto vacío de un panel (#tpl-parrafo-vacio). */
   function parrafoVacio(texto) {
     const p = clonar('tpl-parrafo-vacio');
@@ -721,7 +724,7 @@
   window.DC = Object.assign(window.DC || {}, {
     ui: {
       $, $$, esc, fmt, plantillas, clonar, rellenar, abrirDialogo,
-      icono, botonIcono, enlaceIcono, grupoAcciones, opcion, mensajeSelect, radio, alerta, parrafoVacio, itemVacio, itemMensaje, itemLista, badge,
+      icono, botonIcono, enlaceIcono, grupoAcciones, opcion, mensajeSelect, radio, alerta, mensajeDestacado, parrafoVacio, itemVacio, itemMensaje, itemLista, badge,
       kpi, datosLista, toast, aviso, error, filas, celda, poner, estadoTabla, registro, llenar, datos, errores, limpiarErrores, ocupado, formulario, accion, opciones, iniciar,
     },
   });

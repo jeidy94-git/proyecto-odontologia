@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const { api, ui } = window.DC;
-  const { $, $$, fmt, esc } = ui;
+  const { $, $$, fmt } = ui;
   const tabla = $('table');
   const form = $('form[data-form="paciente"]');
   const dlgEliminar = $('#dlg-eliminar');
@@ -105,7 +105,13 @@
       const p = dlgEliminar._registro;
       const msg = $('.dialog__message', dlgEliminar);
       if (p && msg)
-        msg.innerHTML = `Se eliminará a <strong>${esc(p.nombres)} ${esc(p.apellidos)}</strong> (${esc(p.tipo_documento)} ${esc(p.numero_documento)}) y su historia clínica vacía. Si tiene citas o pagos registrados, no se podrá eliminar.`;
+        msg.replaceChildren(
+          ui.mensajeDestacado(
+            'Se eliminará a ',
+            `${p.nombres} ${p.apellidos}`,
+            ` (${p.tipo_documento} ${p.numero_documento}) y su historia clínica vacía. Si tiene citas o pagos registrados, no se podrá eliminar.`,
+          ),
+        );
     });
     ui.accion($('[data-toast]', dlgEliminar), async ({ registro }) => {
       await api.del(`/pacientes/${registro.id_paciente}`);

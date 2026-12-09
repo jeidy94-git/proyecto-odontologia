@@ -7,10 +7,8 @@ Historial del proyecto por versión y fase. Los cambios de la base de datos est�
 ### Cambiado
 - La estructura de átomos, moléculas y organismos que antes armaba JavaScript con texto ahora está maquetada en `<template>` dentro de archivos fijos de `partials/`: `ui.html` (íconos, botones, insignias, avisos, notificaciones, listas), `citas.html` (calendario), `historia.html` (odontograma y consultas), `inicio.html` y `pagos.html`.
 - `js/ui.js` descarga esos parciales con `fetch` + `DOMParser`, y los módulos los clonan con `content.cloneNode(true)`. Solo rellenan `textContent`, atributos y clases.
-- Sin `innerHTML` ni `createElement` en `js/ui.js`, `citas.js`, `historia.js`, `agendar.js`, `inicio.js`, `mis-citas.js`, `novedades.js` y `pagos.js`.
-
-### Pendiente
-- `innerHTML` restante en `especialistas.js`, `landing.js`, `login.js`, `pacientes.js`, `reportes.js` y `servicios.js`.
+- Parciales añadidos después: `landing.html` (insignias y fila «Incluye» de la página pública) y `reportes.html` (piezas SVG de las gráficas —guía, barra, categoría, enlace— y la fila de su tabla equivalente). En `ui.html` se agregaron `tpl-mensaje-destacado` (mensajes de confirmación con el nombre en negrita) y `tpl-error-formulario` (error del login).
+- Ningún archivo de `js/` usa `innerHTML`, `insertAdjacentHTML`, `outerHTML` ni `createElement`.
 
 ## [1.0.0] — 2026-12-09
 

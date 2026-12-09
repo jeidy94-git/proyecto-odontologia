@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const { api, ui } = window.DC;
-  const { $, $$, fmt, esc } = ui;
+  const { $, $$, fmt } = ui;
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const TONOS = ['primary', 'info', 'warning', 'success', 'danger'];
 
@@ -15,12 +15,12 @@
     const plantilla = grid && $('li', grid);
     if (!plantilla || !lista.length) return;
     const molde = plantilla.cloneNode(true);
-    grid.innerHTML = '';
+    grid.replaceChildren();
     lista.forEach((s, i) => {
       const li = molde.cloneNode(true);
       const badge = $('.molecule-treatment-card__top .atom-badge', li);
       if (badge) {
-        if (i === 0) badge.innerHTML = '<span class="atom-badge__dot"></span>Valoración';
+        if (i === 0) badge.replaceChildren(ui.clonar('tpl-landing-punto'), 'Valoración');
         else badge.remove();
       }
       const tile = $('.atom-icon-tile', li);
@@ -31,7 +31,11 @@
       link.href = '#contacto';
       $('.atom-rating', li)?.remove(); // sin calificaciones inventadas
       const meta = $('.molecule-treatment-card__meta', li);
-      if (meta) meta.innerHTML = `<div><dt>Incluye</dt><dd>${esc(s.descripcion || 'Según tu valoración')}</dd></div>`;
+      if (meta) {
+        const incluye = ui.clonar('tpl-landing-incluye');
+        $('dd', incluye).textContent = s.descripcion || 'Según tu valoración';
+        meta.replaceChildren(incluye);
+      }
       const precio = $('.atom-price data', li);
       if (precio) {
         precio.value = String(s.precio_base);
@@ -74,7 +78,7 @@
     if (ths[2]) ths[2].textContent = 'Días de atención';
     if (ths[3]) ths[3].textContent = 'Próxima atención';
     const cuerpo = $('tbody', tabla);
-    cuerpo.innerHTML = '';
+    cuerpo.replaceChildren();
     lista.forEach((e, i) => {
       const tr = molde.cloneNode(true);
       const avatar = $('.atom-avatar', tr);
@@ -87,16 +91,18 @@
       const dias = [...new Set(e.horarios.map((h) => h.dia_semana))];
       tds[1].textContent = dias.length ? dias.join(', ') : 'Por definir';
       const proxima = proximaAtencion(e.horarios);
-      tds[2].innerHTML = proxima
-        ? `<span class="atom-badge atom-badge--success"><span class="atom-badge__dot"></span>${esc(proxima)}</span>`
-        : '<span class="atom-badge"><span class="atom-badge__dot"></span>Sin horario</span>';
+      const disponible = ui.clonar('tpl-landing-disponibilidad');
+      disponible.classList.toggle('atom-badge--success', !!proxima);
+      disponible.append(proxima ?? 'Sin horario');
+      tds[2].replaceChildren(disponible);
       cuerpo.append(tr);
     });
     const estado = $('.molecule-data-table__status');
     if (estado) estado.textContent = `${lista.length} especialista${lista.length === 1 ? '' : 's'} · actualizado hoy`;
   }
 
-  Promise.all([api.get('/tratamientos', undefined, { publica: true }), api.get('/equipo', undefined, { publica: true })])
+  // Las piezas que se clonan están en partials/landing.html
+  Promise.all([api.get('/tratamientos', undefined, { publica: true }), api.get('/equipo', undefined, { publica: true }), ui.plantillas('landing')])
     .then(([servicios, odontologos]) => {
       tratamientos(servicios.filter((s) => s.estado === 'ACTIVO'));
       equipo(odontologos.filter((e) => e.horarios.length)); // sin horario no se le puede pedir cita

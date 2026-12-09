@@ -49,6 +49,16 @@
 
 <!-- ===================== Moléculas ===================== -->
 
+<!-- Mensaje de confirmación con un nombre destacado: ui.mensajeDestacado(antes, destacado, despues) -->
+<template id="tpl-mensaje-destacado">
+  <span><span data-campo="antes"></span><strong data-campo="destacado"></strong><span data-campo="despues"></span></span>
+</template>
+
+<!-- Error general de un formulario (login): el CSS lo oculta mientras está vacío -->
+<template id="tpl-error-formulario">
+  <p class="modal-form__error" role="alert"></p>
+</template>
+
 <!-- Grupo de acciones de una fila de tabla -->
 <template id="tpl-grupo-acciones">
   <div class="data-table__action-group"></div>
