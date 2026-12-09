@@ -1,31 +1,32 @@
 # DentalCare · Backend
 
 API REST en **Node.js + Express 5** organizada en capas, con autenticación **JWT** y permisos por rol.
-Usa **repositorios con datos dummy en memoria** (`src/data/dummyData.js`), así que no necesita MySQL:
-los datos son los mismos registros semilla de `database/dentalcare_bd_v2.sql`. Las citas nuevas y los
-cambios de estado se pierden al reiniciar el servidor.
+Desde la Fase D los repositorios consultan **MySQL** con `mysql2` (`src/config/db.js`): la base es
+`database/dentalcare_bd_v2.sql` más `database/migracion_fase_d.sql`, y los cambios quedan guardados.
 
 ## Cómo ejecutar
 ```bash
 cd backend
+cp .env.example .env   # ajustar DB_* y definir JWT_SECRET (mínimo 32 caracteres)
 npm install
 npm start          # http://localhost:3000/api   (npm run dev reinicia al guardar)
 ```
-Variables de entorno opcionales: `PORT` (3000 por defecto) y `JWT_SECRET`. El secreto por defecto de
-`src/config/env.js` es solo para desarrollo: en producción se define `JWT_SECRET` con un texto largo al azar.
+Todas las variables están documentadas en [`.env.example`](.env.example). `JWT_SECRET` es obligatorio:
+el servidor no arranca sin él y no hay un secreto por defecto en el código.
 
 ## Arquitectura
 ```
 src/
   server.js        arranque (solo listen)
   app.js           CORS → JSON → rutas → 404 → manejador de errores
-  config/          env.js (puerto, secreto y duración del JWT: 8 h) · permisos.js (matriz rol → permisos)
+  config/          env.js (variables de entorno validadas) · db.js (pool de conexiones MySQL)
   routes/          URL → middlewares → controlador
   middlewares/     auth.js (verifyToken, requirePermission) · error-handler.js (ApiError, 404, errores)
   controllers/     HTTP: lee la petición, llama al servicio y responde (código + JSON)
   services/        reglas de negocio: login, filtro por rol, RN-02 (agenda.js), estados de la cita
-  repositories/    único acceso a los datos (dummy en memoria; se cambiaría por SQL sin tocar lo demás)
-  data/            dummyData.js: usuarios, pacientes, especialistas con horarios, servicios y citas
+  repositories/    único acceso a los datos: consultas SQL parametrizadas sobre MySQL
+  utils/           permisos.js (matriz rol → permisos) · validators.js · api-error.js · ubicacion.js
+  data/            divipola.js: departamentos y municipios para validar la ubicación del paciente
 ```
 Las llamadas van en un solo sentido: ruta → middleware → controlador → servicio → repositorio.
 
