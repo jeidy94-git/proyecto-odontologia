@@ -15,7 +15,7 @@
         ui.poner(tr, 'Tratamiento', s.nombre_servicio);
         ui.poner(tr, 'Descripción', s.descripcion || '—');
         ui.poner(tr, 'Precio base', fmt.dinero(s.precio_base));
-        ui.poner(tr, 'Estado', ui.badge(s.estado), true);
+        ui.poner(tr, 'Estado', ui.badge(s.estado));
         const btnEstado = $('[data-action="inactivar"]', tr);
         if (btnEstado) {
           btnEstado.dataset.id = s.id_servicio;

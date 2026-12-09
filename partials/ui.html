@@ -1,0 +1,96 @@
+<!--
+  partials/ui.html — Átomos y moléculas compartidos por todas las pantallas.
+  js/ui.js descarga este archivo fijo y agrega sus <template> al documento; los módulos los clonan con
+  content.cloneNode(true) (ui.clonar) y solo rellenan texto, atributos y clases. JavaScript no arma HTML.
+-->
+
+<!-- ===================== Átomos ===================== -->
+
+<!-- Ícono del sprite SVG de la página (<symbol id="icon-…">): ui.icono(nombre) cambia el href -->
+<template id="tpl-icono">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href=""></use></svg>
+</template>
+
+<!-- Botón solo de ícono (acciones de fila): ui.botonIcono(nombre, etiqueta, datos, clase) -->
+<template id="tpl-boton-icono">
+  <button type="button" class="btn btn--ghost btn--sm btn--icon-only" aria-label="" title=""><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href=""></use></svg></button>
+</template>
+
+<!-- Enlace solo de ícono: ui.enlaceIcono(nombre, etiqueta, href) -->
+<template id="tpl-enlace-icono">
+  <a class="btn btn--ghost btn--sm btn--icon-only" href="" aria-label="" title=""><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href=""></use></svg></a>
+</template>
+
+<!-- Insignia de estado: ui.badge(estado) agrega la clase de color y el texto -->
+<template id="tpl-badge">
+  <span class="badge badge--sm" data-estado=""><span class="badge__dot" aria-hidden="true"></span></span>
+</template>
+
+<!-- Opción de un <select>: ui.opcion(texto, valor, { disabled, selected }) -->
+<template id="tpl-opcion">
+  <option value=""></option>
+</template>
+
+<!-- Radio con etiqueta (check--radio): ui.radio(name, valor, texto) -->
+<template id="tpl-radio">
+  <label class="check check--radio"><input type="radio" class="check__input" name="" value="" /><span class="check__box" aria-hidden="true"></span><span class="check__label"></span></label>
+</template>
+
+<!-- Texto "vacío" de una lista o panel -->
+<template id="tpl-parrafo-vacio">
+  <p class="item-list__empty"></p>
+</template>
+
+<!-- Abridor de diálogo que no se muestra: ui.abrirDialogo(id, datos) lo usa para abrir un diálogo
+     con los mismos data-* que tendría el botón de una fila (registro, modo, fecha…) -->
+<template id="tpl-abridor">
+  <button type="button" hidden data-dialog-open=""></button>
+</template>
+
+<!-- ===================== Moléculas ===================== -->
+
+<!-- Grupo de acciones de una fila de tabla -->
+<template id="tpl-grupo-acciones">
+  <div class="data-table__action-group"></div>
+</template>
+
+<!-- Texto principal con un dato secundario debajo (celda "Responsable", etc.) -->
+<template id="tpl-texto-meta">
+  <span><span data-campo="texto"></span><span class="cell-meta" data-campo="meta"></span></span>
+</template>
+
+<!-- Aviso (detail-alert): ui.alerta(tipo, icono, titulo, texto) -->
+<template id="tpl-alerta">
+  <div class="detail-alert"><span class="detail-alert__icon" aria-hidden="true"></span><p class="detail-alert__body"><strong data-campo="titulo"></strong> <span data-campo="texto"></span></p></div>
+</template>
+
+<!-- Lista de elementos (item-list) y su fila: título, dato y columna lateral -->
+<template id="tpl-lista">
+  <ul class="item-list" role="list"></ul>
+</template>
+<template id="tpl-item-lista">
+  <li class="item-list__item"><span class="item-list__main"><span class="item-list__title" data-campo="titulo"></span><span class="item-list__meta" data-campo="meta"></span></span><span class="item-list__aside" data-campo="aside"></span></li>
+</template>
+<!-- Fila de lista con un solo mensaje ("Cargando…", "Aún no tiene abonos.") -->
+<template id="tpl-item-mensaje">
+  <li class="item-list__item"><span class="item-list__meta"></span></li>
+</template>
+<!-- Fila vacía de una lista <ul> ("No tienes notificaciones.") -->
+<template id="tpl-item-vacio">
+  <li><p class="item-list__empty"></p></li>
+</template>
+
+<!-- ===================== Organismos ===================== -->
+
+<!-- Región de avisos y aviso (toast) creado al vuelo: ui.aviso(mensaje, tipo) -->
+<template id="tpl-region-avisos">
+  <div class="toast-region" aria-live="polite"></div>
+</template>
+<template id="tpl-aviso">
+  <div class="toast" role="status"><div class="toast__body"><p class="toast__message"></p></div><button type="button" class="btn btn--ghost btn--sm btn--icon-only toast__close" aria-label="Cerrar notificación" title="Cerrar notificación" data-toast-close="">×</button></div>
+</template>
+
+<!-- Notificación de la campana (barra superior) -->
+<template id="tpl-notificacion">
+  <li><button type="button" class="notif-item" data-action="leer-notificacion" data-notif=""><span class="notif-item__icon" aria-hidden="true"></span><span class="notif-item__body"><span class="notif-item__title"><span data-campo="titulo"></span><span class="u-visually-hidden" data-campo="sin-leer"></span></span><span class="notif-item__message" data-campo="mensaje"></span><span class="notif-item__time" data-campo="tiempo"></span></span></button></li>
+</template>

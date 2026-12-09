@@ -42,7 +42,7 @@
         ui.poner(tr, 'Registro', e.registro_medico);
         ui.poner(tr, 'Celular', e.telefono);
         ui.poner(tr, 'Horario', resumenHorario(e.horarios));
-        ui.poner(tr, 'Estado', ui.badge(e.estado), true);
+        ui.poner(tr, 'Estado', ui.badge(e.estado));
         $$('[data-dialog-open]', tr).forEach((b) => {
           if (b.dataset.dialogOpen.startsWith('dlg-horarios')) {
             b.dataset.dialogOpen = 'dlg-horarios';

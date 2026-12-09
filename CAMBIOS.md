@@ -2,6 +2,16 @@
 
 Historial del proyecto por versión y fase. Los cambios de la base de datos están detallados en [`database/CAMBIOS.md`](database/CAMBIOS.md).
 
+## [Sin publicar] — rama `refactor/templates-sin-innerhtml`
+
+### Cambiado
+- La estructura de átomos, moléculas y organismos que antes armaba JavaScript con texto ahora está maquetada en `<template>` dentro de archivos fijos de `partials/`: `ui.html` (íconos, botones, insignias, avisos, notificaciones, listas), `citas.html` (calendario), `historia.html` (odontograma y consultas), `inicio.html` y `pagos.html`.
+- `js/ui.js` descarga esos parciales con `fetch` + `DOMParser`, y los módulos los clonan con `content.cloneNode(true)`. Solo rellenan `textContent`, atributos y clases.
+- Sin `innerHTML` ni `createElement` en `js/ui.js`, `citas.js`, `historia.js`, `agendar.js`, `inicio.js`, `mis-citas.js`, `novedades.js` y `pagos.js`.
+
+### Pendiente
+- `innerHTML` restante en `especialistas.js`, `landing.js`, `login.js`, `pacientes.js`, `reportes.js` y `servicios.js`.
+
 ## [1.0.0] — 2026-12-09
 
 Primera entrega: Fase D, con el frontend conectado al backend y a MySQL.
