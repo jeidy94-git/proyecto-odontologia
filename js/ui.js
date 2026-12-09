@@ -9,6 +9,10 @@
      como plantilla (así se conservan los íconos, clases y botones del diseño).
    - Formularios: llenar, leer, mostrar errores del backend campo por campo.
    - Avisos (toasts) con el mensaje del servidor y aviso de error genérico.
+   - Plantillas: la estructura de cada átomo, molécula y organismo está maquetada en <template>
+     dentro de archivos fijos de partials/ (partials/ui.html y uno por pantalla). Aquí solo se
+     clonan con content.cloneNode(true) y se rellenan con textContent, atributos y clases:
+     JavaScript nunca arma HTML con texto ni usa innerHTML.
    ========================================================================== */
 
 (() => {
@@ -17,6 +21,56 @@
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
   const nav = () => window.DC.nav;
+
+  /* ---- Plantillas (<template> de partials/*.html) ------------------------- */
+
+  const parciales = new Map();
+
+  /**
+   * Descarga partials/<nombre>.html (archivo fijo del proyecto) y agrega sus <template> al documento.
+   * DOMParser interpreta el archivo tal cual: no se arma HTML en JavaScript. Cada parcial se pide una vez.
+   */
+  function plantillas(...nombres) {
+    return Promise.all(
+      nombres.map((nombre) => {
+        if (!parciales.has(nombre)) {
+          const url = `${window.DC?.RAIZ ?? ''}partials/${nombre}.html`;
+          parciales.set(
+            nombre,
+            fetch(url)
+              .then((r) => {
+                if (!r.ok) throw new Error(`No se pudo cargar ${url} (${r.status}).`);
+                return r.text();
+              })
+              .then((texto) => {
+                const doc = new DOMParser().parseFromString(texto, 'text/html');
+                for (const t of doc.querySelectorAll('template[id]')) if (!document.getElementById(t.id)) document.body.append(document.importNode(t, true));
+              }),
+          );
+        }
+        return parciales.get(nombre);
+      }),
+    );
+  }
+  const listas = plantillas('ui');
+
+  /** Copia del primer elemento del <template id="…">. */
+  function clonar(id) {
+    const t = document.getElementById(id);
+    if (!(t instanceof HTMLTemplateElement)) throw new Error(`Falta la plantilla #${id}.`);
+    return t.content.firstElementChild.cloneNode(true);
+  }
+
+  /** Pone texto en los [data-campo] de `nodo`: { titulo: 'Hola' }. Un Node reemplaza el contenido. */
+  function rellenar(nodo, campos) {
+    for (const [k, v] of Object.entries(campos)) {
+      const el = nodo.matches?.(`[data-campo="${k}"]`) ? nodo : $(`[data-campo="${k}"]`, nodo);
+      if (!el) continue;
+      if (v instanceof Node) el.replaceChildren(v);
+      else el.textContent = v ?? '';
+    }
+    return nodo;
+  }
 
   /* ---- Formatos ---------------------------------------------------------- */
 
@@ -87,13 +141,120 @@
     titulo: (texto = '') => texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase().replace(/_/g, ' '),
   };
 
-  /** Ícono del sprite SVG que trae cada página (<symbol id="icon-…">). */
-  const icono = (nombre, tam = 16) =>
-    `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-${nombre}"></use></svg>`;
+  const usarIcono = (svg, nombre) => $('use', svg).setAttribute('href', `#icon-${nombre}`);
 
-  /** Botón de ícono para las acciones de una fila. */
-  const botonIcono = (nombre, etiqueta, atributos = '', clase = 'btn--ghost') =>
-    `<button type="button" class="btn ${clase} btn--sm btn--icon-only" aria-label="${esc(etiqueta)}" title="${esc(etiqueta)}" ${atributos}>${icono(nombre)}</button>`;
+  /** Ícono del sprite SVG que trae cada página (<symbol id="icon-…">), clonado de #tpl-icono. */
+  function icono(nombre, tam = 16) {
+    const svg = clonar('tpl-icono');
+    usarIcono(svg, nombre);
+    svg.setAttribute('width', tam);
+    svg.setAttribute('height', tam);
+    return svg;
+  }
+
+  /**
+   * Botón de ícono para las acciones de una fila (#tpl-boton-icono).
+   * @param {object} datos  data-* del botón en camelCase: { dialogOpen: 'dlg-cita', action: 'cancelar' }
+   */
+  function botonIcono(nombre, etiqueta, datos = {}, clase = 'btn--ghost') {
+    const boton = clonar('tpl-boton-icono');
+    if (clase !== 'btn--ghost') boton.classList.replace('btn--ghost', clase);
+    boton.setAttribute('aria-label', etiqueta);
+    boton.title = etiqueta;
+    Object.assign(boton.dataset, datos);
+    usarIcono(boton, nombre);
+    return boton;
+  }
+
+  /** Enlace con solo un ícono (#tpl-enlace-icono). */
+  function enlaceIcono(nombre, etiqueta, href) {
+    const a = clonar('tpl-enlace-icono');
+    a.href = href;
+    a.setAttribute('aria-label', etiqueta);
+    a.title = etiqueta;
+    usarIcono(a, nombre);
+    return a;
+  }
+
+  /** Grupo de acciones de una fila con los botones o enlaces dados (los falsos se omiten). */
+  function grupoAcciones(...nodos) {
+    const grupo = clonar('tpl-grupo-acciones');
+    grupo.append(...nodos.filter(Boolean));
+    return grupo;
+  }
+
+  /** <option> clonado de #tpl-opcion. */
+  function opcion(texto, valor = '', { disabled = false, selected = false } = {}) {
+    const o = clonar('tpl-opcion');
+    o.value = String(valor);
+    o.textContent = texto;
+    o.disabled = disabled;
+    o.selected = o.defaultSelected = selected;
+    return o;
+  }
+
+  /** Deja en el <select> una sola opción deshabilitada con un mensaje ("Elige primero…"). */
+  const mensajeSelect = (select, texto) => select.replaceChildren(opcion(texto, '', { disabled: true, selected: true }));
+
+  /** Radio con etiqueta (#tpl-radio). */
+  function radio(name, valor, texto) {
+    const label = clonar('tpl-radio');
+    const input = $('input', label);
+    input.name = name;
+    input.value = String(valor);
+    $('.check__label', label).textContent = texto;
+    return label;
+  }
+
+  /** Aviso detail-alert (#tpl-alerta): tipo 'danger' | 'info' | 'warning'. */
+  function alerta(tipo, nombreIcono, titulo, texto) {
+    const el = clonar('tpl-alerta');
+    el.classList.add(`detail-alert--${tipo}`);
+    if (tipo === 'danger') el.setAttribute('role', 'alert');
+    $('.detail-alert__icon', el).append(icono(nombreIcono));
+    return rellenar(el, { titulo, texto });
+  }
+
+  /**
+   * Abre el diálogo `id` como si se hubiera pulsado un botón con esos data-* (registro, dialogMode, fecha…).
+   * El abridor (#tpl-abridor) no se inserta en la página.
+   */
+  function abrirDialogo(id, datos = {}) {
+    const abridor = clonar('tpl-abridor');
+    abridor.dataset.dialogOpen = id;
+    for (const [k, v] of Object.entries(datos)) {
+      if (v === undefined || v === null) continue;
+      abridor.dataset[k] = k === 'registro' && typeof v !== 'string' ? JSON.stringify(v) : String(v);
+    }
+    nav().openDialog(abridor);
+  }
+
+  /** Mensaje con un nombre en negrita (#tpl-mensaje-destacado): "¿Eliminar el tratamiento **X**? …" */
+  const mensajeDestacado = (antes, destacado, despues) => rellenar(clonar('tpl-mensaje-destacado'), { antes, destacado, despues });
+
+  /** Texto vacío de un panel (#tpl-parrafo-vacio). */
+  function parrafoVacio(texto) {
+    const p = clonar('tpl-parrafo-vacio');
+    p.textContent = texto;
+    return p;
+  }
+
+  /** Fila vacía de una lista <ul> (#tpl-item-vacio). */
+  function itemVacio(texto) {
+    const li = clonar('tpl-item-vacio');
+    $('.item-list__empty', li).textContent = texto;
+    return li;
+  }
+
+  /** Fila de lista con un solo mensaje (#tpl-item-mensaje): "Cargando…", "Aún no tiene abonos." */
+  function itemMensaje(texto) {
+    const li = clonar('tpl-item-mensaje');
+    $('.item-list__meta', li).textContent = texto;
+    return li;
+  }
+
+  /** Fila de item-list (#tpl-item-lista) con título, dato y columna lateral (texto o nodo). */
+  const itemLista = ({ titulo, meta, aside }) => rellenar(clonar('tpl-item-lista'), { titulo, meta, aside });
 
   /* ---- Insignias de estado ---------------------------------------------- */
 
@@ -116,9 +277,14 @@
   /** Estados que la base sí usa: sus chips se muestran aunque estén en 0. */
   const BADGES_VALIDOS = new Set(['ACTIVO', 'INACTIVO', 'PROGRAMADA', 'PENDIENTE_CONFIRMACION', 'COMPLETADA', 'CANCELADA', 'PENDIENTE', 'PAGADO', 'MANTENIMIENTO', 'INCIDENCIA_TECNICA', 'INVENTARIO', 'SOPORTE_SISTEMA', 'ADMINISTRATIVA']);
 
+  /** Insignia de estado clonada de #tpl-badge. */
   function badge(estado) {
     const [clase, texto] = BADGES[estado] ?? ['', fmt.titulo(estado ?? '')];
-    return `<span class="badge ${clase} badge--sm" data-estado="${esc(estado)}"><span class="badge__dot" aria-hidden="true"></span>${esc(texto)}</span>`;
+    const el = clonar('tpl-badge');
+    if (clase) el.classList.add(clase);
+    el.dataset.estado = estado ?? '';
+    el.append(texto);
+    return el;
   }
 
   /* ---- Avisos ------------------------------------------------------------ */
@@ -126,9 +292,7 @@
   function region() {
     let r = $('.toast-region');
     if (!r) {
-      r = document.createElement('div');
-      r.className = 'toast-region';
-      r.setAttribute('aria-live', 'polite');
+      r = clonar('tpl-region-avisos');
       document.body.append(r);
     }
     return r;
@@ -145,17 +309,18 @@
     nav().showToast(id);
   }
 
-  /** Aviso creado al vuelo (para errores o pantallas sin aviso propio). */
+  /** Aviso para errores o pantallas sin aviso propio, clonado de #tpl-aviso. */
   function aviso(mensaje, tipo = 'danger') {
     const id = `toast-dc-${tipo}`;
     let el = document.getElementById(id);
     if (!el) {
-      el = document.createElement('div');
-      el.className = `toast toast--${tipo}`;
+      // Si el aviso llega antes que partials/ui.html (p. ej. un error al cargar), se muestra al terminar.
+      if (!document.getElementById('tpl-aviso')) return void listas.then(() => aviso(mensaje, tipo), () => {});
+      el = clonar('tpl-aviso');
+      el.classList.add(`toast--${tipo}`);
       el.id = id;
-      el.setAttribute('role', tipo === 'danger' ? 'alert' : 'status');
-      el.innerHTML = `<div class="toast__body"><p class="toast__message"></p></div>
-        <button type="button" class="btn btn--ghost btn--sm btn--icon-only toast__close" aria-label="Cerrar notificación" title="Cerrar notificación" data-toast-close="${id}">×</button>`;
+      if (tipo === 'danger') el.setAttribute('role', 'alert');
+      $('[data-toast-close]', el).dataset.toastClose = id;
       region().append(el);
     }
     $('.toast__message', el).textContent = mensaje;
@@ -166,7 +331,7 @@
 
   /* ---- Tablas ------------------------------------------------------------ */
 
-  const plantillas = new WeakMap();
+  const filasPlantilla = new WeakMap();
 
   /**
    * Dibuja `items` en la tabla. La primera fila `tr[data-key]` del HTML se usa como plantilla
@@ -179,12 +344,12 @@
   function filas(tabla, items, llenar, { key, buscar, filtro } = {}) {
     const tbody = typeof tabla === 'string' ? $(tabla) : tabla.tBodies?.[0] ?? tabla;
     if (!tbody) return;
-    if (!plantillas.has(tbody)) {
+    if (!filasPlantilla.has(tbody)) {
       const primera = $('tr[data-key]', tbody);
       if (!primera) return;
-      plantillas.set(tbody, primera.cloneNode(true));
+      filasPlantilla.set(tbody, primera.cloneNode(true));
     }
-    const plantilla = plantillas.get(tbody);
+    const plantilla = filasPlantilla.get(tbody);
     $$('tr[data-key]', tbody).forEach((tr) => tr.remove());
     const fin = $('.data-table__sin-resultados', tbody);
     const frag = document.createDocumentFragment();
@@ -223,11 +388,11 @@
   /** Celda por su data-label (las tablas del diseño las rotulan así para móvil). */
   const celda = (tr, etiqueta) => $(`td[data-label="${etiqueta}"]`, tr);
 
-  /** Pone texto (o HTML si `html` es true) en la celda con ese data-label. */
-  function poner(tr, etiqueta, valor, html = false) {
+  /** Pone texto, o un nodo clonado de una plantilla (badge, botón…), en la celda con ese data-label. */
+  function poner(tr, etiqueta, valor) {
     const td = celda(tr, etiqueta);
     if (!td) return;
-    if (html) td.innerHTML = valor;
+    if (valor instanceof Node) td.replaceChildren(valor);
     else td.textContent = valor ?? '—';
   }
 
@@ -402,12 +567,9 @@
     if (!select) return;
     const actual = select.value;
     const placeholder = $('option[value=""]', select);
-    select.innerHTML = '';
-    if (placeholder || vacio) {
-      const o = placeholder ?? new Option(vacio, '');
-      select.append(o);
-    }
-    for (const item of items) select.append(new Option(texto(item), String(valor(item))));
+    select.replaceChildren();
+    if (placeholder || vacio) select.append(placeholder ?? opcion(vacio, ''));
+    for (const item of items) select.append(opcion(texto(item), valor(item)));
     if ([...select.options].some((o) => o.value === actual)) select.value = actual;
   }
 
@@ -421,11 +583,14 @@
     return Boolean(el);
   }
 
-  /** En un <dl class="data-list">, pone el HTML de cada <dd> según el texto de su <dt>. */
+  /** En un <dl class="data-list">, pone en cada <dd> el texto (o nodo) según el texto de su <dt>. */
   function datosLista(scope, valores) {
     $$('.data-list > div', scope).forEach((fila) => {
       const k = $('dt', fila)?.textContent.trim();
-      if (k && k in valores) $('dd', fila).innerHTML = valores[k];
+      if (!k || !(k in valores)) return;
+      const v = valores[k];
+      if (v instanceof Node) $('dd', fila).replaceChildren(v);
+      else $('dd', fila).textContent = v ?? '—';
     });
   }
 
@@ -446,10 +611,13 @@
     }
   }, true); // captura: corre ANTES que los oyentes del propio diálogo en los módulos
 
-  /** Ejecuta `fn` cuando la página está permitida (sesión y rol correctos). */
-  function iniciar(fn) {
+  /**
+   * Ejecuta `fn` cuando la página está permitida (sesión y rol correctos) y ya están cargadas las
+   * plantillas de partials/ui.html y de los parciales propios de la pantalla (`parcialesPagina`).
+   */
+  function iniciar(fn, parcialesPagina = []) {
     if (window.DC.paginaPermitida === false) return;
-    Promise.resolve()
+    Promise.all([listas, plantillas(...parcialesPagina)])
       .then(fn)
       .catch((err) => {
         console.error(err);
@@ -514,14 +682,19 @@
     }
     items.sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
     const mostrar = items.slice(0, 8);
-    lista.innerHTML = mostrar.length
-      ? mostrar
-          .map(
-            (n) => `<li><button type="button" class="notif-item notif-item--${n.tipo}${leidas.has(n.id) ? '' : ' is-unread'}" data-action="leer-notificacion" data-notif="${esc(n.id)}">
-        <span class="notif-item__icon" aria-hidden="true">${icono(n.icono)}</span><span class="notif-item__body"><span class="notif-item__title">${esc(n.titulo)}${leidas.has(n.id) ? '' : '<span class="u-visually-hidden"> (sin leer)</span>'}</span><span class="notif-item__message">${esc(n.mensaje)}</span><span class="notif-item__time">${esc(haceCuanto(n.fecha))}</span></span></button></li>`,
-          )
-          .join('')
-      : '<li><p class="item-list__empty">No tienes notificaciones.</p></li>';
+    lista.replaceChildren(
+      ...(mostrar.length
+        ? mostrar.map((n) => {
+            const li = clonar('tpl-notificacion');
+            const boton = $('.notif-item', li);
+            boton.classList.add(`notif-item--${n.tipo}`);
+            boton.classList.toggle('is-unread', !leidas.has(n.id));
+            boton.dataset.notif = n.id;
+            $('.notif-item__icon', li).append(icono(n.icono));
+            return rellenar(li, { titulo: n.titulo, 'sin-leer': leidas.has(n.id) ? '' : ' (sin leer)', mensaje: n.mensaje, tiempo: haceCuanto(n.fecha) });
+          })
+        : [itemVacio('No tienes notificaciones.')]),
+    );
     const contar = () => {
       const n = $$('.notif-item.is-unread', lista).length;
       $$('.topbar__count').forEach((c) => {
@@ -546,9 +719,13 @@
     });
   }
 
-  if (window.DC?.paginaPermitida !== false && window.DC?.sesion?.token()) notificaciones();
+  if (window.DC?.paginaPermitida !== false && window.DC?.sesion?.token()) listas.then(notificaciones, () => {});
 
   window.DC = Object.assign(window.DC || {}, {
-    ui: { $, $$, esc, fmt, icono, botonIcono, badge, kpi, datosLista, toast, aviso, error, filas, celda, poner, estadoTabla, registro, llenar, datos, errores, limpiarErrores, ocupado, formulario, accion, opciones, iniciar },
+    ui: {
+      $, $$, esc, fmt, plantillas, clonar, rellenar, abrirDialogo,
+      icono, botonIcono, enlaceIcono, grupoAcciones, opcion, mensajeSelect, radio, alerta, mensajeDestacado, parrafoVacio, itemVacio, itemMensaje, itemLista, badge,
+      kpi, datosLista, toast, aviso, error, filas, celda, poner, estadoTabla, registro, llenar, datos, errores, limpiarErrores, ocupado, formulario, accion, opciones, iniciar,
+    },
   });
 })();

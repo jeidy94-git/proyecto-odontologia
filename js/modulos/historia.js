@@ -9,7 +9,7 @@
 (() => {
   'use strict';
   const { api, ui, sesion } = window.DC;
-  const { $, $$, fmt, esc } = ui;
+  const { $, $$, fmt } = ui;
   const yo = sesion.usuario() ?? {};
   const esPaciente = yo.rol === 'PACIENTE';
 
@@ -40,13 +40,11 @@
   const formHallazgo = $('form[data-form="hallazgo"]', ficha);
   const editor = $('.odontogram__editor', ficha);
 
-  // Fila plantilla de la tabla de citas (si la ficha elegida no tenía, se crea una)
+  // Fila plantilla de la tabla de citas: si la ficha elegida no traía una, se clona #tpl-historia-fila-cita
+  // (partials/historia.html) antes de la primera carga.
   const tablaCitas = $('table', panel('citas') ?? ficha);
-  if (tablaCitas && !$('tbody tr[data-key]', tablaCitas)) {
-    $('tbody', tablaCitas).insertAdjacentHTML(
-      'afterbegin',
-      '<tr data-key="0"><td data-label="Fecha y hora"></td><td data-label="Odontólogo"></td><td data-label="Tratamiento"></td><td data-label="Estado"></td><td class="is-right data-table__actions"></td></tr>',
-    );
+  function asegurarFilaCitas() {
+    if (tablaCitas && !$('tbody tr[data-key]', tablaCitas)) $('tbody', tablaCitas).prepend(ui.clonar('tpl-historia-fila-cita'));
   }
 
   /* ---- Estado de la pantalla ---- */
@@ -81,7 +79,7 @@
     return `${anios} años`;
   }
 
-  const textoONada = (t) => (t && String(t).trim() ? esc(t) : '—');
+  const textoONada = (t) => (t && String(t).trim() ? String(t) : '—');
 
   /* ---- Encabezado, alertas y datos ---- */
   function pintarEncabezado() {
@@ -98,7 +96,7 @@
     }
     $('.detail__title', ficha).textContent = nombre;
     const badges = $('.detail__badges', ficha);
-    if (badges) badges.innerHTML = '';
+    if (badges) badges.replaceChildren();
     $('.detail__subtitle', ficha).textContent = `Paciente desde ${fmt.fecha(paciente.fecha_registro)} · Historia clínica #${historia.id_historia}`;
     const meta = {
       Documento: `${paciente.tipo_documento} ${paciente.numero_documento}`,
@@ -117,46 +115,46 @@
     const proxima = citas.filter((c) => ['PROGRAMADA', 'PENDIENTE_CONFIRMACION'].includes(c.estado_cita) && fechaDe(c) >= ahora).sort((a, b) => fechaDe(a) - fechaDe(b))[0];
     const completadas = citas.filter((c) => c.estado_cita === 'COMPLETADA').sort((a, b) => fechaDe(b) - fechaDe(a));
     const porTratar = hallazgos.filter((h) => POR_TRATAR.includes(h.estado_tratamiento)).length;
+    const ayuda = ui.clonar('tpl-stat-ayuda');
+    ayuda.textContent = `${hallazgos.length} registrados en el odontograma`;
     const stats = {
-      'Próxima cita': proxima ? esc(fmt.fechaHora(proxima.fecha_hora)) : 'Sin citas',
-      'Última visita': completadas[0] ? esc(fmt.fecha(completadas[0].fecha_hora)) : '—',
+      'Próxima cita': proxima ? fmt.fechaHora(proxima.fecha_hora) : 'Sin citas',
+      'Última visita': completadas[0] ? fmt.fecha(completadas[0].fecha_hora) : '—',
       'Citas completadas': String(completadas.length),
-      'Hallazgos por tratar': `${porTratar}<span class="detail__stat-hint">${hallazgos.length} registrados en el odontograma</span>`,
+      'Hallazgos por tratar': [String(porTratar), ayuda],
     };
     $$('.detail__stat', ficha).forEach((s) => {
       const k = $('.detail__stat-label', s)?.textContent.trim();
-      if (k in stats) $('.detail__stat-value', s).innerHTML = stats[k];
+      if (k in stats) $('.detail__stat-value', s).replaceChildren(...[stats[k]].flat());
     });
 
     // Alertas: alergias y, para el odontólogo no asignado, "solo lectura" (RN-01)
     const alertas = $('.detail__alerts', ficha);
     if (alertas) {
-      const html = [];
+      const lista = [];
       const alergias = String(historia.alergias ?? '').trim();
-      if (alergias && !/^(ningun|no refiere|niega|sin alergia)/i.test(alergias)) {
-        html.push(`<div class="detail-alert detail-alert--danger" role="alert"><span class="detail-alert__icon" aria-hidden="true">${ui.icono('alert-triangle')}</span><p class="detail-alert__body"><strong>Alergias:</strong> ${esc(alergias)}</p></div>`);
-      }
+      if (alergias && !/^(ningun|no refiere|niega|sin alergia)/i.test(alergias)) lista.push(ui.alerta('danger', 'alert-triangle', 'Alergias:', alergias));
       if (!esPaciente && !puedeEditar) {
         const motivo = yo.rol === 'ESPECIALISTA' ? 'No tienes citas con este paciente, así que no puedes editar su historia (RN-01).' : 'Tu rol puede consultar la historia, pero no editarla.';
-        html.push(`<div class="detail-alert detail-alert--info"><span class="detail-alert__icon" aria-hidden="true">${ui.icono('info')}</span><p class="detail-alert__body"><strong>Solo lectura.</strong> ${motivo}</p></div>`);
+        lista.push(ui.alerta('info', 'info', 'Solo lectura.', motivo));
       }
-      alertas.innerHTML = html.join('');
-      alertas.hidden = html.length === 0;
+      alertas.replaceChildren(...lista);
+      alertas.hidden = lista.length === 0;
     }
 
     // Pestaña "Datos personales"
     const datos = panel('datos');
     if (datos) {
       ui.datosLista(datos, {
-        Nombres: esc(paciente.nombres),
-        Apellidos: esc(paciente.apellidos),
-        Documento: esc(`${paciente.tipo_documento} ${paciente.numero_documento}`),
-        'Fecha de nacimiento': paciente.fecha_nacimiento ? esc(fmt.fechaLarga(paciente.fecha_nacimiento)) : '—',
-        Género: paciente.genero ? esc(fmt.titulo(paciente.genero)) : '—',
+        Nombres: paciente.nombres,
+        Apellidos: paciente.apellidos,
+        Documento: `${paciente.tipo_documento} ${paciente.numero_documento}`,
+        'Fecha de nacimiento': paciente.fecha_nacimiento ? fmt.fechaLarga(paciente.fecha_nacimiento) : '—',
+        Género: paciente.genero ? fmt.titulo(paciente.genero) : '—',
         Teléfono: textoONada(paciente.telefono),
         'Correo electrónico': textoONada(paciente.email),
         Departamento: textoONada(paciente.departamento),
-        Municipio: paciente.municipio ? esc(`${paciente.municipio}${paciente.departamento ? `, ${paciente.departamento}` : ''}`) : '—',
+        Municipio: paciente.municipio ? `${paciente.municipio}${paciente.departamento ? `, ${paciente.departamento}` : ''}` : '—',
         Dirección: textoONada(paciente.direccion),
         'EPS / aseguradora': textoONada(paciente.eps_aseguradora),
       });
@@ -169,7 +167,7 @@
         'Antecedentes médicos': textoONada(historia.antecedentes_medicos),
         Alergias: textoONada(historia.alergias),
         Observaciones: textoONada(historia.observaciones),
-        Apertura: esc(fmt.fecha(historia.fecha_apertura)),
+        Apertura: fmt.fecha(historia.fecha_apertura),
       });
       const editar = dlgHistoria && $(`[data-dialog-open="${dlgHistoria.id}"]`, tarjeta);
       if (editar) editar.hidden = !puedeEditar;
@@ -205,22 +203,31 @@
     if (titulo) titulo.textContent = `Hallazgos registrados (${hallazgos.length})`;
     let lista = $('.odontogram__findings', ficha);
     if (!lista && $('.odontogram__all', ficha)) {
-      lista = document.createElement('ul');
-      lista.className = 'odontogram__findings';
-      lista.setAttribute('role', 'list');
+      lista = ui.clonar('tpl-hallazgos');
       $('.odontogram__all', ficha).append(lista);
     }
     if (lista) {
       $('.odontogram__all', ficha)?.querySelectorAll('.item-list__empty').forEach((p) => p.remove());
       const orden = [...hallazgos].sort((a, b) => a.id_diente - b.id_diente || a.cara_diente.localeCompare(b.cara_diente));
-      lista.innerHTML = orden.length
-        ? orden
-            .map(
-              (h) => `<li><div class="odontogram__finding"${puedeEditar ? ` tabindex="0" role="button" data-action="ver-hallazgo" data-fdi="${h.id_diente}" data-cara="${h.cara_diente}"` : ''}>
-            <span class="odontogram__finding-swatch" data-estado="${h.estado_tratamiento}" aria-hidden="true"></span><span class="odontogram__finding-body"><strong>${h.id_diente} · ${esc(fmt.titulo(h.cara_diente))}</strong><span>${esc(h.diagnostico)}</span><span class="odontogram__finding-meta">${ESTADOS_HALLAZGO[h.estado_tratamiento] ?? h.estado_tratamiento} · ${esc(fmt.fecha(h.fecha_registro))}</span></span></div></li>`,
-            )
-            .join('')
-        : '<li><p class="item-list__empty">Sin hallazgos registrados.</p></li>';
+      lista.replaceChildren(
+        ...(orden.length
+          ? orden.map((h) => {
+              const li = ui.rellenar(ui.clonar('tpl-hallazgo'), {
+                pieza: `${h.id_diente} · ${fmt.titulo(h.cara_diente)}`,
+                diagnostico: h.diagnostico,
+                meta: `${ESTADOS_HALLAZGO[h.estado_tratamiento] ?? h.estado_tratamiento} · ${fmt.fecha(h.fecha_registro)}`,
+              });
+              $('.odontogram__finding-swatch', li).dataset.estado = h.estado_tratamiento;
+              if (puedeEditar) {
+                const item = $('.odontogram__finding', li);
+                item.tabIndex = 0;
+                item.setAttribute('role', 'button');
+                Object.assign(item.dataset, { action: 'ver-hallazgo', fdi: h.id_diente, cara: h.cara_diente });
+              }
+              return li;
+            })
+          : [ui.itemVacio('Sin hallazgos registrados.')]),
+      );
     }
     contador('odontograma', hallazgos.length);
     const hint = $('.odontogram__hint', ficha);
@@ -244,11 +251,8 @@
     // Botón "Quitar hallazgo" solo si esa cara ya tiene uno
     let quitar = $('[data-action="quitar-hallazgo"]', formHallazgo);
     if (!quitar) {
-      $('.odontogram__form-actions', formHallazgo).insertAdjacentHTML(
-        'beforeend',
-        '<button type="button" class="btn btn--outline btn--sm" data-api data-action="quitar-hallazgo"><span class="btn__label">Quitar hallazgo</span></button>',
-      );
-      quitar = $('[data-action="quitar-hallazgo"]', formHallazgo);
+      quitar = ui.clonar('tpl-boton-quitar-hallazgo');
+      $('.odontogram__form-actions', formHallazgo).append(quitar);
     }
     quitar.hidden = !existente;
     quitar.dataset.id = existente?.id_odontograma ?? '';
@@ -313,20 +317,24 @@
     const cont = $('.stack', p) ?? p;
     $$('.timeline, .item-list__empty', cont).forEach((x) => x.remove());
     const consultas = historia.consultas ?? [];
-    if (!consultas.length) cont.insertAdjacentHTML('beforeend', '<p class="item-list__empty">Aún no hay consultas registradas.</p>');
+    if (!consultas.length) cont.append(ui.parrafoVacio('Aún no hay consultas registradas.'));
     else {
-      cont.insertAdjacentHTML(
-        'beforeend',
-        `<ol class="timeline" role="list">${consultas
-          .map(
-            (c) => `<li class="timeline__item"><p class="timeline__date">${esc(fmt.fechaLarga(c.fecha_cita ?? c.fecha_consulta))} · ${esc(fmt.hora(c.fecha_cita ?? c.fecha_consulta))} · ${esc(c.especialista_nombre ?? '')}</p>
-          <h3 class="timeline__title">${esc(c.motivo_consulta)}</h3>
-          <dl class="data-list"><div><dt class="data-list__label">Diagnóstico</dt><dd class="data-list__value">${esc(c.diagnostico)}</dd></div>
-          <div><dt class="data-list__label">Procedimiento</dt><dd class="data-list__value">${esc(c.procedimiento_realizado)}</dd></div>
-          ${c.prescripcion_medica ? `<div><dt class="data-list__label">Prescripción</dt><dd class="data-list__value">${esc(c.prescripcion_medica)}</dd></div>` : ''}</dl></li>`,
-          )
-          .join('')}</ol>`,
+      const linea = ui.clonar('tpl-linea-tiempo');
+      linea.append(
+        ...consultas.map((c) => {
+          const cuando = c.fecha_cita ?? c.fecha_consulta;
+          const li = ui.rellenar(ui.clonar('tpl-consulta'), {
+            fecha: `${fmt.fechaLarga(cuando)} · ${fmt.hora(cuando)} · ${c.especialista_nombre ?? ''}`,
+            motivo: c.motivo_consulta,
+            diagnostico: c.diagnostico,
+            procedimiento: c.procedimiento_realizado,
+            prescripcion: c.prescripcion_medica ?? '',
+          });
+          if (!c.prescripcion_medica) $('[data-fila="prescripcion"]', li).remove();
+          return li;
+        }),
       );
+      cont.append(linea);
     }
     contador('consultas', consultas.length);
 
@@ -385,15 +393,18 @@
         ui.poner(tr, 'Fecha y hora', fmt.fechaHora(c.fecha_hora));
         ui.poner(tr, 'Odontólogo', c.especialista_nombre);
         ui.poner(tr, 'Tratamiento', c.servicio_nombre);
-        ui.poner(tr, 'Estado', ui.badge(c.estado_cita), true);
+        ui.poner(tr, 'Estado', ui.badge(c.estado_cita));
         const acc = $('.data-table__actions', tr);
         if (!acc) return;
         const cuando = `cita del ${fmt.fechaHora(c.fecha_hora)}`;
         const completa = c.estado_cita === 'PROGRAMADA' && $('#dlg-completar') && (yo.rol === 'ADMINISTRADOR' || (yo.rol === 'ESPECIALISTA' && c.id_especialista === yo.id_especialista));
         const cancela = ['PROGRAMADA', 'PENDIENTE_CONFIRMACION'].includes(c.estado_cita) && $('#dlg-cancelar') && puedeCancelar && !esPaciente;
-        acc.innerHTML = `<div class="data-table__action-group">${completa ? ui.botonIcono('check', `Marcar como completada: ${cuando}`, 'data-dialog-open="dlg-completar"') : ''}${
-          cancela ? ui.botonIcono('x', `Cancelar cita: ${cuando}`, 'data-dialog-open="dlg-cancelar"', 'btn--danger') : ''
-        }</div>`;
+        acc.replaceChildren(
+          ui.grupoAcciones(
+            completa && ui.botonIcono('check', `Marcar como completada: ${cuando}`, { dialogOpen: 'dlg-completar' }),
+            cancela && ui.botonIcono('x', `Cancelar cita: ${cuando}`, { dialogOpen: 'dlg-cancelar' }, 'btn--danger'),
+          ),
+        );
       },
       { key: (c) => c.id_cita, filtro: (c) => c.estado_cita, buscar: (c) => fmt.buscar(c.especialista_nombre, c.servicio_nombre) },
     );
@@ -410,6 +421,7 @@
 
   /* ---- Carga ---- */
   async function cargar() {
+    asegurarFilaCitas();
     idPaciente = idDeLaUrl();
     if (!idPaciente) {
       mostrarVacia(esPaciente ? 'Tu cuenta no está vinculada a un paciente.' : null);
@@ -450,5 +462,5 @@
     cargar();
   });
 
-  ui.iniciar(cargar);
+  ui.iniciar(cargar, ['historia']);
 })();

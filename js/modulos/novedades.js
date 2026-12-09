@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const { api, ui, sesion } = window.DC;
-  const { $, fmt, esc } = ui;
+  const { $, fmt } = ui;
   const tabla = $('table');
   const yo = sesion.usuario();
   const gestiona = sesion.puede('GESTIONAR_NOVEDADES');
@@ -26,18 +26,14 @@
         ui.poner(tr, 'Fecha', fmt.fechaHora(n.fecha_registro));
         ui.poner(tr, 'Tipo', fmt.titulo(n.tipo_novedad));
         ui.poner(tr, 'Descripción', n.descripcion);
-        ui.poner(tr, 'Responsable', `<span>${esc(n.responsable)}<span class="cell-meta">${esc(n.cargo ?? '')}</span></span>`, true);
-        const acciones = $('.data-table__actions', tr);
-        const propia = n.id_personal === yo?.id_personal;
-        acciones.innerHTML =
-          propia || gestiona
-            ? `<div class="data-table__action-group">${ui.botonIcono('edit', `Editar: novedad #${n.id_novedad}`, 'data-dialog-open="dlg-novedad" data-dialog-mode="editar" data-dialog-toast="toast-actualizado"')}${ui.botonIcono(
-                'trash',
-                `Eliminar: novedad #${n.id_novedad}`,
-                'data-action="eliminar-novedad"',
-                'btn--danger',
-              )}</div>`
-            : '<div class="data-table__action-group"></div>';
+        ui.poner(tr, 'Responsable', ui.rellenar(ui.clonar('tpl-texto-meta'), { texto: n.responsable, meta: n.cargo ?? '' }));
+        const puede = n.id_personal === yo?.id_personal || gestiona;
+        $('.data-table__actions', tr).replaceChildren(
+          ui.grupoAcciones(
+            puede && ui.botonIcono('edit', `Editar: novedad #${n.id_novedad}`, { dialogOpen: 'dlg-novedad', dialogMode: 'editar', dialogToast: 'toast-actualizado' }),
+            puede && ui.botonIcono('trash', `Eliminar: novedad #${n.id_novedad}`, { action: 'eliminar-novedad' }, 'btn--danger'),
+          ),
+        );
       },
       {
         key: (n) => n.id_novedad,

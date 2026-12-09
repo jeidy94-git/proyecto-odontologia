@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const { api, ui, RAIZ } = window.DC;
-  const { $, fmt, esc } = ui;
+  const { $, fmt } = ui;
   const tabla = $('table');
   const fechaDe = (c) => new Date(String(c.fecha_hora).replace(' ', 'T'));
 
@@ -27,18 +27,15 @@
         ui.poner(tr, 'Fecha y hora', fmt.fechaHora(c.fecha_hora));
         ui.poner(tr, 'Odontólogo', c.especialista_nombre);
         ui.poner(tr, 'Tratamiento', c.servicio_nombre);
-        ui.poner(tr, 'Estado', ui.badge(c.estado_cita), true);
-        const acc = $('.data-table__actions', tr);
+        ui.poner(tr, 'Estado', ui.badge(c.estado_cita));
         const activa = ['PROGRAMADA', 'PENDIENTE_CONFIRMACION'].includes(c.estado_cita) && fechaDe(c) > ahora;
         const cuando = `cita del ${fmt.fechaHora(c.fecha_hora)}`;
-        acc.innerHTML = activa
-          ? `<div class="data-table__action-group"><a class="btn btn--ghost btn--sm btn--icon-only" href="${RAIZ}pages/paciente/agendar.html?cita=${c.id_cita}" aria-label="${esc(`Reprogramar: ${cuando}`)}" title="${esc(`Reprogramar: ${cuando}`)}">${ui.icono('calendar')}</a>${ui.botonIcono(
-              'x',
-              `Cancelar: ${cuando}`,
-              'data-action="cancelar-cita"',
-              'btn--danger',
-            )}</div>`
-          : '<div class="data-table__action-group"></div>';
+        $('.data-table__actions', tr).replaceChildren(
+          ui.grupoAcciones(
+            activa && ui.enlaceIcono('calendar', `Reprogramar: ${cuando}`, `${RAIZ}pages/paciente/agendar.html?cita=${c.id_cita}`),
+            activa && ui.botonIcono('x', `Cancelar: ${cuando}`, { action: 'cancelar-cita' }, 'btn--danger'),
+          ),
+        );
       },
       { key: (c) => c.id_cita, filtro: (c) => c.estado_cita, buscar: (c) => fmt.buscar(c.especialista_nombre, c.servicio_nombre) },
     );
