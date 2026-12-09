@@ -28,4 +28,5 @@ El orden sigue las dependencias: primero seguridad y datos maestros, luego opera
 | [`010-cobros-pagos`](010-cobros-pagos/spec.md) | Cobros y planes de pago | Alta | 11 | 6 / 5 / 0 | 32 | 007-tratamientos, 008-citas |
 | [`011-insumos`](011-insumos/spec.md) | Insumos | Baja | 2 | 0 / 0 / 2 | 6 | 007-tratamientos |
 | [`012-tablero-indicadores`](012-tablero-indicadores/spec.md) | Tablero de indicadores | Media | 6 | 0 / 4 / 2 | 14 | 008-citas, 010-cobros-pagos |
+| [`013-festivos-nager-date`](013-festivos-nager-date/spec.md) | Festivos (Nager.Date) en la agenda — spec adicional de API externa | Media | 3 | 2 / 1 / 0 | — | 008-citas |
 
