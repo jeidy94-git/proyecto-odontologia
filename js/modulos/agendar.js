@@ -7,7 +7,7 @@
 (() => {
   'use strict';
   const { api, ui, RAIZ } = window.DC;
-  const { $, $$, fmt, esc } = ui;
+  const { $, $$, fmt } = ui;
   const form = $('form[data-form="agendar"]');
   if (!form) return;
   const selHora = form.elements.hora;
@@ -21,40 +21,42 @@
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const valorRadio = (nombre) => $(`[name="${nombre}"]:checked`, form)?.value ?? '';
 
-  function radios(fieldset, nombre, items, { valor, texto, extra = () => '' }) {
+  /** Radios con los datos reales, clonados de #tpl-radio (partials/ui.html). */
+  function radios(fieldset, nombre, items, { valor, texto, datos = () => ({}) }) {
     $$('label.check', fieldset).forEach((l) => l.remove());
-    fieldset.insertAdjacentHTML(
-      'beforeend',
-      items
-        .map(
-          (x, i) =>
-            `<label class="check check--radio"><input type="radio" class="check__input" name="${nombre}" value="${valor(x)}"${i === 0 ? ' required' : ''} ${extra(x)} /><span class="check__box" aria-hidden="true"></span><span class="check__label">${esc(texto(x))}</span></label>`,
-        )
-        .join(''),
+    fieldset.append(
+      ...items.map((x, i) => {
+        const label = ui.radio(nombre, valor(x), texto(x));
+        const input = $('input', label);
+        input.required = i === 0;
+        Object.assign(input.dataset, datos(x));
+        return label;
+      }),
     );
   }
+
+  const ELIGE = 'Elige primero la fecha y el odontólogo…';
 
   /** Horas libres del odontólogo elegido en la fecha elegida (franjas de 30 min). */
   async function pintarHoras() {
     const fecha = inFecha.value;
     const esp = especialistas.find((e) => String(e.id_especialista) === valorRadio('id_especialista'));
-    const opcion = (texto) => `<option value="" disabled selected>${esc(texto)}</option>`;
     if (!fecha || !esp) {
-      selHora.innerHTML = opcion('Elige primero la fecha y el odontólogo…');
+      ui.mensajeSelect(selHora, ELIGE);
       return;
     }
     const dia = fmt.diaSemana(new Date(`${fecha}T00:00:00`));
     const rangos = esp.horarios.filter((h) => h.dia_semana === dia);
     if (!rangos.length) {
-      selHora.innerHTML = opcion(`${esp.nombre} no atiende los ${dia.toLowerCase()}`);
+      ui.mensajeSelect(selHora, `${esp.nombre} no atiende los ${dia.toLowerCase()}`);
       return;
     }
-    selHora.innerHTML = opcion('Buscando horas libres…');
+    ui.mensajeSelect(selHora, 'Buscando horas libres…');
     let ocupadas = [];
     try {
       ocupadas = await api.get('/citas/ocupacion', { desde: fecha, hasta: fecha });
     } catch (err) {
-      selHora.innerHTML = opcion(err.message);
+      ui.mensajeSelect(selHora, err.message);
       return;
     }
     const tomadas = new Set(
@@ -67,9 +69,8 @@
     const libres = [];
     for (const r of rangos) for (let m = minutos(r.hora_inicio); m + 30 <= minutos(r.hora_fin); m += 30) if (m > minAhora && !tomadas.has(hhmm(m))) libres.push(hhmm(m));
     libres.sort();
-    selHora.innerHTML = libres.length
-      ? `<option value="" disabled selected>Seleccione la hora…</option>${libres.map((h) => `<option value="${h}">${h}</option>`).join('')}`
-      : opcion(`${esp.nombre} no tiene horas libres ese día`);
+    if (libres.length) selHora.replaceChildren(ui.opcion('Seleccione la hora…', '', { disabled: true, selected: true }), ...libres.map((h) => ui.opcion(h, h)));
+    else ui.mensajeSelect(selHora, `${esp.nombre} no tiene horas libres ese día`);
   }
 
   form.addEventListener('change', (event) => {
@@ -85,7 +86,7 @@
     }
     const c = await api.post('/citas', cuerpo);
     form.reset();
-    selHora.innerHTML = '<option value="" disabled selected>Elige primero la fecha y el odontólogo…</option>';
+    ui.mensajeSelect(selHora, ELIGE);
     return `Solicitud enviada: ${c.servicio_nombre} con ${c.especialista_nombre} el ${fmt.fechaHora(c.fecha_hora)}. Recepción te confirmará la cita.`;
   });
 
@@ -97,10 +98,10 @@
     radios(fsServ, 'id_servicio', servicios.filter((s) => s.estado === 'ACTIVO'), {
       valor: (s) => s.id_servicio,
       texto: (s) => `${s.nombre_servicio} · ${fmt.dinero(s.precio_base)}`.replace(/ /g, ' '),
-      extra: (s) => `data-nombre="${esc(s.nombre_servicio)}"`,
+      datos: (s) => ({ nombre: s.nombre_servicio }),
     });
     radios(fsEsp, 'id_especialista', especialistas, { valor: (e) => e.id_especialista, texto: (e) => `${e.nombre} · ${e.especialidad}` });
-    selHora.innerHTML = '<option value="" disabled selected>Elige primero la fecha y el odontólogo…</option>';
+    ui.mensajeSelect(selHora, ELIGE);
 
     if (idReprogramar) {
       citaActual = await api.get(`/citas/${idReprogramar}`);

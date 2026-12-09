@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const { api, ui, sesion } = window.DC;
-  const { $, fmt, esc } = ui;
+  const { $, fmt } = ui;
   const yo = sesion.usuario() ?? {};
 
   const fechaDe = (c) => new Date(String(c.fecha_hora).replace(' ', 'T'));
@@ -21,21 +21,14 @@
     $('.card__subtitle', tarjeta).textContent = `${proximas.length} en total`;
     tarjeta.querySelectorAll('.item-list, .item-list__empty').forEach((x) => x.remove());
     if (!proximas.length) {
-      tarjeta.insertAdjacentHTML('beforeend', '<p class="item-list__empty">No hay citas próximas.</p>');
+      tarjeta.append(ui.parrafoVacio('No hay citas próximas.'));
       return;
     }
     // Quién aparece en cada fila depende de quién mira: el paciente ve al odontólogo; el resto, al paciente.
     const persona = (c) => (yo.rol === 'PACIENTE' ? c.especialista_nombre : yo.rol === 'ESPECIALISTA' ? c.paciente_nombre : `${c.paciente_nombre} · ${c.especialista_nombre}`);
-    tarjeta.insertAdjacentHTML(
-      'beforeend',
-      `<ul class="item-list" role="list">${proximas
-        .slice(0, 8)
-        .map(
-          (c) => `<li class="item-list__item"><span class="item-list__main"><span class="item-list__title">${esc(fmt.fechaHora(c.fecha_hora))}</span>
-          <span class="item-list__meta">${esc(c.servicio_nombre)} · ${esc(persona(c))}</span></span><span class="item-list__aside">${ui.badge(c.estado_cita)}</span></li>`,
-        )
-        .join('')}</ul>`,
-    );
+    const lista = ui.clonar('tpl-lista');
+    lista.append(...proximas.slice(0, 8).map((c) => ui.itemLista({ titulo: fmt.fechaHora(c.fecha_hora), meta: `${c.servicio_nombre} · ${persona(c)}`, aside: ui.badge(c.estado_cita) })));
+    tarjeta.append(lista);
   }
 
   /* ---- Solicitudes desde la web (landing) para recepción y administración ----
@@ -47,11 +40,8 @@
     if (!proximas) return;
     let tarjeta = $('#solicitudes-web');
     if (!tarjeta) {
-      proximas.insertAdjacentHTML(
-        'afterend',
-        `<section class="card" id="solicitudes-web" aria-labelledby="solicitudes-web-title"><div class="card__header"><h2 class="card__title" id="solicitudes-web-title">Solicitudes desde la web</h2><span class="card__subtitle"></span></div><div class="card__contenido"></div></section>`,
-      );
-      tarjeta = $('#solicitudes-web');
+      tarjeta = ui.clonar('tpl-tarjeta-solicitudes');
+      proximas.after(tarjeta);
       tarjeta.addEventListener('click', async (event) => {
         const boton = event.target.closest('[data-solicitud]');
         if (!boton) return;
@@ -67,16 +57,25 @@
     }
     const pendientes = (await api.get('/citas/solicitudes-web')).filter((s) => s.estado === 'PENDIENTE_LLAMADA');
     $('.card__subtitle', tarjeta).textContent = `${pendientes.length} por llamar`;
-    $('.card__contenido', tarjeta).innerHTML = pendientes.length
-      ? `<ul class="item-list" role="list">${pendientes
-          .map(
-            (s) => `<li class="item-list__item"><span class="item-list__main"><span class="item-list__title">${esc(s.nombre)} · <a class="link" href="tel:${esc(s.telefono)}">${esc(s.telefono)}</a></span>
-            <span class="item-list__meta">${esc(s.especialidad)} · ${esc(s.sede)} · prefiere el ${esc(fmt.fecha(s.fecha))} · recibida ${esc(fmt.fechaHora(s.fecha_creacion))}</span></span>
-            <span class="item-list__aside"><button type="button" class="btn btn--outline btn--sm" data-solicitud="${s.id_solicitud}" data-estado="AGENDADA">Ya se agendó</button>
-            <button type="button" class="btn btn--ghost btn--sm" data-solicitud="${s.id_solicitud}" data-estado="DESCARTADA">Descartar</button></span></li>`,
-          )
-          .join('')}</ul>`
-      : '<p class="item-list__empty">No hay solicitudes pendientes de llamada.</p>';
+    const contenido = $('.card__contenido', tarjeta);
+    if (!pendientes.length) {
+      contenido.replaceChildren(ui.parrafoVacio('No hay solicitudes pendientes de llamada.'));
+      return;
+    }
+    const lista = ui.clonar('tpl-lista');
+    lista.append(
+      ...pendientes.map((s) => {
+        const li = ui.rellenar(ui.clonar('tpl-solicitud-web'), {
+          nombre: s.nombre,
+          telefono: s.telefono,
+          meta: `${s.especialidad} · ${s.sede} · prefiere el ${fmt.fecha(s.fecha)} · recibida ${fmt.fechaHora(s.fecha_creacion)}`,
+        });
+        $('a.link', li).href = `tel:${s.telefono}`;
+        li.querySelectorAll('[data-solicitud]').forEach((b) => (b.dataset.solicitud = s.id_solicitud));
+        return li;
+      }),
+    );
+    contenido.replaceChildren(lista);
   }
 
   async function cargar() {
@@ -115,5 +114,5 @@
     await pintarSolicitudesWeb();
   }
 
-  ui.iniciar(cargar);
+  ui.iniciar(cargar, ['inicio']);
 })();

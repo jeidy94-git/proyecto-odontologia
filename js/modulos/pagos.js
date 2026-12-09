@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   const { api, ui } = window.DC;
-  const { $, $$, fmt, esc } = ui;
+  const { $, $$, fmt } = ui;
   const tabla = $('.data-table table') ?? $('table');
   const trm = Number($('[data-trm]')?.dataset.trm) || 0; // TRM de referencia que trae la tarjeta de USD
   const usd = (cop) => (trm ? `US$ ${(Number(cop) / trm).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—');
@@ -53,19 +53,19 @@
         ui.poner(tr, 'Modalidad', modalidad(v));
         ui.poner(tr, 'Total', fmt.dinero(v.monto_total));
         ui.poner(tr, 'Saldo', fmt.dinero(v.saldo_pendiente));
-        ui.poner(tr, 'Estado', ui.badge(v.estado_venta), true);
-        ui.poner(
-          tr,
-          'Pago',
-          v.estado_venta === 'PENDIENTE' && dlgPagar
-            ? `<button type="button" class="btn btn--primary btn--sm" aria-label="Pagar en línea la venta #${v.id_venta}" data-dialog-open="dlg-pagar">Pagar en línea</button>`
-            : '<span class="cell-meta">—</span>',
-          true,
+        ui.poner(tr, 'Estado', ui.badge(v.estado_venta));
+        let pago = ui.clonar('tpl-sin-dato');
+        if (v.estado_venta === 'PENDIENTE' && dlgPagar) {
+          pago = ui.clonar('tpl-boton-pagar');
+          pago.setAttribute('aria-label', `Pagar en línea la venta #${v.id_venta}`);
+        }
+        ui.poner(tr, 'Pago', pago);
+        $('.data-table__actions', tr).replaceChildren(
+          ui.grupoAcciones(
+            ui.botonIcono('eye', `Ver detalle y abonos: venta #${v.id_venta}`, { dialogOpen: 'dlg-detalle' }),
+            v.estado_venta === 'PENDIENTE' && dlgAbono && ui.botonIcono('dollar', `Registrar abono: venta #${v.id_venta}`, { dialogOpen: 'dlg-abono' }),
+          ),
         );
-        const acc = $('.data-table__actions', tr);
-        acc.innerHTML = `<div class="data-table__action-group">${ui.botonIcono('eye', `Ver detalle y abonos: venta #${v.id_venta}`, 'data-dialog-open="dlg-detalle"')}${
-          v.estado_venta === 'PENDIENTE' && dlgAbono ? ui.botonIcono('dollar', `Registrar abono: venta #${v.id_venta}`, 'data-dialog-open="dlg-abono"') : ''
-        }</div>`;
       },
       { key: (v) => v.id_venta, filtro: (v) => v.estado_venta, buscar: (v) => fmt.buscar(v.paciente_nombre, v.servicio_nombre, String(v.id_venta)) },
     );
@@ -91,14 +91,14 @@
     if (!base) return;
     $('.modal-form__title', dlgDetalle).textContent = `Comprobante · venta #${base.id_venta}`;
     const lista = $('.item-list', dlgDetalle);
-    lista.innerHTML = '<li class="item-list__item"><span class="item-list__meta">Cargando abonos…</span></li>';
+    lista.replaceChildren(ui.itemMensaje('Cargando abonos…'));
     try {
       const v = await api.get(`/ventas/${base.id_venta}`);
       $('.modal-form__description', dlgDetalle).textContent = v.servicio_nombre ?? '';
       ui.datosLista(dlgDetalle, {
-        Tratamiento: esc(v.servicio_nombre ?? '—'),
-        Paciente: esc(v.paciente_nombre),
-        Fecha: esc(fmt.fecha(v.fecha_venta)),
+        Tratamiento: v.servicio_nombre ?? '—',
+        Paciente: v.paciente_nombre,
+        Fecha: fmt.fecha(v.fecha_venta),
         Modalidad: v.modalidad_pago === 'CREDITO' ? `Crédito · ${v.numero_cuotas} cuotas` : 'Contado',
         'Valor total': fmt.dinero(v.monto_total),
         'Equivale a': trm ? `${usd(v.monto_total)} (TRM ${fmt.dinero(trm)})` : '—',
@@ -106,8 +106,8 @@
         Saldo: fmt.dinero(v.saldo_pendiente),
         Estado: ui.badge(v.estado_venta),
       });
-      lista.innerHTML = '';
-      if (!v.pagos.length) lista.innerHTML = '<li class="item-list__item"><span class="item-list__meta">Aún no tiene abonos.</span></li>';
+      lista.replaceChildren();
+      if (!v.pagos.length) lista.append(ui.itemMensaje('Aún no tiene abonos.'));
       for (const p of v.pagos) {
         const li = plantillaAbono.cloneNode(true);
         $('.item-list__title', li).textContent = fmt.dinero(p.monto_abonado);
@@ -132,8 +132,8 @@
     $('.modal-form__title', dlgAbono).textContent = `Registrar abono · venta #${v.id_venta}`;
     $('.modal-form__description', dlgAbono).textContent = `${v.servicio_nombre ?? ''} · ${v.paciente_nombre}`;
     ui.datosLista(dlgAbono, {
-      Tratamiento: esc(v.servicio_nombre ?? '—'),
-      Paciente: esc(v.paciente_nombre),
+      Tratamiento: v.servicio_nombre ?? '—',
+      Paciente: v.paciente_nombre,
       'Valor total': fmt.dinero(v.monto_total),
       Pagado: fmt.dinero(v.monto_pagado),
       'Saldo pendiente': fmt.dinero(v.saldo_pendiente),
@@ -159,7 +159,7 @@
     if (!v) return;
     $('.modal-form__description', dlgPagar).textContent = `${v.servicio_nombre ?? ''} · venta #${v.id_venta}`;
     ui.datosLista(dlgPagar, {
-      Tratamiento: esc(v.servicio_nombre ?? '—'),
+      Tratamiento: v.servicio_nombre ?? '—',
       'Valor total': fmt.dinero(v.monto_total),
       Pagado: fmt.dinero(v.monto_pagado),
       'Saldo pendiente': fmt.dinero(v.saldo_pendiente),
@@ -252,5 +252,5 @@
   ui.iniciar(async () => {
     await cargar();
     await prepararFormularios();
-  });
+  }, ['pagos']);
 })();

@@ -11,7 +11,7 @@
 (() => {
   'use strict';
   const { api, ui, sesion } = window.DC;
-  const { $, $$, fmt, esc } = ui;
+  const { $, $$, fmt } = ui;
 
   const yo = sesion.usuario();
   const ROL = yo?.rol;
@@ -73,21 +73,53 @@
     return out.sort((a, b) => a.hora.localeCompare(b.hora));
   }
 
-  /* ---------- Piezas de HTML ---------- */
+  /* ---------- Piezas del calendario: se clonan de partials/citas.html ---------- */
+  const plural = (n, palabra) => `${n} ${palabra}${n === 1 ? '' : 's'}`;
+
   function tarjeta(c, compacta) {
-    const etiqueta = `${fmt.hora(c.fecha_hora)}, ${c.paciente_nombre}, ${c.motivo ?? c.servicio_nombre}, ${c.especialista_nombre}, ${ui.fmt.titulo(c.estado_cita)}`;
-    return `<button type="button" data-especialista="${c.id_especialista}" class="cita-card ${CLASE_CARD[c.estado_cita] ?? ''} ${compacta ? 'cita-card--compact' : ''}" aria-label="${esc(etiqueta)}" data-dialog-open="dlg-cita" data-registro="${esc(JSON.stringify(c))}">
-      <span class="cita-card__time">${fmt.hora(c.fecha_hora)}</span><span class="cita-card__patient">${esc(c.paciente_nombre)}</span>${
-        compacta ? '' : `<span class="cita-card__motive">${esc(c.motivo ?? c.servicio_nombre)}</span><span class="cita-card__doctor">${esc(c.especialista_nombre)}</span>`
-      }</button>`;
+    const boton = ui.clonar('tpl-cita-card');
+    if (CLASE_CARD[c.estado_cita]) boton.classList.add(CLASE_CARD[c.estado_cita]);
+    if (compacta) {
+      boton.classList.add('cita-card--compact');
+      $$('.cita-card__motive, .cita-card__doctor', boton).forEach((s) => s.remove());
+    } else {
+      $('.cita-card__motive', boton).textContent = c.motivo ?? c.servicio_nombre;
+      $('.cita-card__doctor', boton).textContent = c.especialista_nombre;
+    }
+    boton.dataset.especialista = c.id_especialista;
+    boton.dataset.registro = JSON.stringify(c);
+    boton.setAttribute('aria-label', `${fmt.hora(c.fecha_hora)}, ${c.paciente_nombre}, ${c.motivo ?? c.servicio_nombre}, ${c.especialista_nombre}, ${fmt.titulo(c.estado_cita)}`);
+    $('.cita-card__time', boton).textContent = fmt.hora(c.fecha_hora);
+    $('.cita-card__patient', boton).textContent = c.paciente_nombre;
+    return boton;
   }
 
   function franjaLibre(e, fecha, f) {
+    const boton = ui.clonar('tpl-franja');
+    $('.time-slot__time', boton).textContent = `${f.hora} – ${f.fin}`;
     if (f.pasada) {
-      return `<button type="button" class="time-slot time-slot--blocked" aria-disabled="true" disabled data-start="${f.hora}"><span class="time-slot__time">${f.hora} – ${f.fin}</span><span class="time-slot__detail">Hora pasada</span></button>`;
+      boton.classList.add('time-slot--blocked');
+      boton.disabled = true;
+      boton.setAttribute('aria-disabled', 'true');
+      boton.dataset.start = f.hora;
+      $('.time-slot__detail', boton).textContent = 'Hora pasada';
+      return boton;
     }
-    const attrs = puedeAgendar && $('#dlg-agendar') ? `data-action="agendar-franja" data-fecha="${fecha}" data-hora="${f.hora}" data-especialista="${e.id_especialista}"` : 'disabled';
-    return `<button type="button" class="time-slot time-slot--available" ${attrs} aria-label="${f.hora} – ${f.fin}, libre${puedeAgendar ? ', agendar aquí' : ''}"><span class="time-slot__time">${f.hora} – ${f.fin}</span><span class="time-slot__detail">Libre</span></button>`;
+    boton.classList.add('time-slot--available');
+    if (puedeAgendar && $('#dlg-agendar')) Object.assign(boton.dataset, { action: 'agendar-franja', fecha, hora: f.hora, especialista: e.id_especialista });
+    else boton.disabled = true;
+    boton.setAttribute('aria-label', `${f.hora} – ${f.fin}, libre${puedeAgendar ? ', agendar aquí' : ''}`);
+    $('.time-slot__detail', boton).textContent = 'Libre';
+    return boton;
+  }
+
+  /** Mensaje del calendario (#tpl-cal-vacio), opcionalmente con ícono o a todo el ancho. */
+  function vacio(texto, { icono, bloque = false } = {}) {
+    const p = ui.clonar('tpl-cal-vacio');
+    if (bloque) p.classList.add('calendar__empty--block');
+    if (icono) p.append(ui.icono(icono));
+    p.append(texto);
+    return p;
   }
 
   /* ---------- Vistas del calendario ---------- */
@@ -97,22 +129,31 @@
     if (!cont) return;
     const esps = visiblesEsp();
     cont.classList.toggle('calendar__day--multi', esps.length > 1);
-    cont.innerHTML = esps
-      .map((e) => {
-        const fs = franjas(e, fecha);
-        // Citas fuera de las franjas (p. ej. canceladas o de un horario que ya cambió): también se ven.
-        const extra = citasDelDia(fecha).filter((c) => c.id_especialista === e.id_especialista && !fs.some((f) => f.cita?.id_cita === c.id_cita));
-        const cuerpo = fs.length || extra.length
-          ? `<div class="calendar__slots">${[...fs.map((f) => ({ hora: f.hora, html: f.cita ? tarjeta(f.cita, false) : franjaLibre(e, fecha, f) })), ...extra.map((c) => ({ hora: fmt.hora(c.fecha_hora), html: tarjeta(c, false) }))]
-              .sort((a, b) => a.hora.localeCompare(b.hora))
-              .map((x) => x.html)
-              .join('')}</div>`
-          : `<p class="calendar__empty">${ui.icono('calendar')}No atiende este día.</p>`;
-        return `<section class="calendar__column" aria-label="Agenda de ${esc(e.nombre)}">
-          <header class="calendar__column-head"><span class="avatar avatar--sm avatar--tone-${e.id_especialista % 6}" title="${esc(e.nombre)}" role="img" aria-label="${esc(e.nombre)}"><span aria-hidden="true">${fmt.iniciales(`${e.nombres} ${e.apellidos}`.replace(/^Dra?\.\s*/, ''))}</span></span>
-          <div><p class="calendar__column-name">${esc(e.nombre)}</p><p class="calendar__column-meta">${esc(e.especialidad)}</p></div></header>${cuerpo}</section>`;
-      })
-      .join('') || '<p class="calendar__empty calendar__empty--block">No hay odontólogos para mostrar.</p>';
+    const columnas = esps.map((e) => {
+      const fs = franjas(e, fecha);
+      // Citas fuera de las franjas (p. ej. canceladas o de un horario que ya cambió): también se ven.
+      const extra = citasDelDia(fecha).filter((c) => c.id_especialista === e.id_especialista && !fs.some((f) => f.cita?.id_cita === c.id_cita));
+      const col = ui.clonar('tpl-cal-columna');
+      col.setAttribute('aria-label', `Agenda de ${e.nombre}`);
+      const avatar = $('.avatar', col);
+      avatar.classList.add(`avatar--tone-${e.id_especialista % 6}`);
+      avatar.title = e.nombre;
+      avatar.setAttribute('aria-label', e.nombre);
+      $('span', avatar).textContent = fmt.iniciales(`${e.nombres} ${e.apellidos}`.replace(/^Dra?\.\s*/, ''));
+      $('.calendar__column-name', col).textContent = e.nombre;
+      $('.calendar__column-meta', col).textContent = e.especialidad;
+      if (fs.length || extra.length) {
+        const slots = ui.clonar('tpl-cal-franjas');
+        slots.append(
+          ...[...fs.map((f) => ({ hora: f.hora, nodo: f.cita ? tarjeta(f.cita, false) : franjaLibre(e, fecha, f) })), ...extra.map((c) => ({ hora: fmt.hora(c.fecha_hora), nodo: tarjeta(c, false) }))]
+            .sort((a, b) => a.hora.localeCompare(b.hora))
+            .map((x) => x.nodo),
+        );
+        col.append(slots);
+      } else col.append(vacio('No atiende este día.', { icono: 'calendar' }));
+      return col;
+    });
+    cont.replaceChildren(...(columnas.length ? columnas : [vacio('No hay odontólogos para mostrar.', { bloque: true })]));
   }
 
   function vistaSemana() {
@@ -120,40 +161,62 @@
     if (!cont) return;
     const lunes = lunesDe(cursor);
     const hoy = iso(new Date());
-    cont.innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const dias = Array.from({ length: 7 }, (_, i) => {
       const d = sumarDias(lunes, i);
       const fecha = iso(d);
       const delDia = citasDelDia(fecha);
       const esps = visiblesEsp();
       const atiende = esps.some((e) => e.horarios.some((h) => h.dia_semana === fmt.diaSemana(d)));
       const libres = esps.reduce((n, e) => n + franjas(e, fecha).filter((f) => !f.cita && !f.pasada).length, 0);
-      const cuerpo = delDia.map((c) => tarjeta(c, true)).join('') + (atiende ? `<p class="calendar__free">${libres} franja${libres === 1 ? '' : 's'} libre${libres === 1 ? '' : 's'}</p>` : delDia.length ? '' : '<p class="calendar__empty">Sin atención</p>');
-      return `<section class="calendar__weekday ${atiende ? '' : 'is-off'} ${fecha === hoy ? 'is-today' : ''}" aria-label="${largo(d)}">
-        <div class="calendar__weekday-head" role="button" tabindex="0" data-action="ir-dia" data-fecha="${fecha}" aria-label="Ver el día ${largo(d)}"><span class="calendar__weekday-name">${DIAS_CORTOS[d.getDay()]}</span><span class="calendar__weekday-num">${d.getDate()}</span></div>
-        <div class="calendar__weekday-body">${cuerpo}</div></section>`;
-    }).join('');
+      const dia = ui.clonar('tpl-cal-dia-semana');
+      dia.classList.toggle('is-off', !atiende);
+      dia.classList.toggle('is-today', fecha === hoy);
+      dia.setAttribute('aria-label', largo(d));
+      const cabeza = $('.calendar__weekday-head', dia);
+      cabeza.dataset.fecha = fecha;
+      cabeza.setAttribute('aria-label', `Ver el día ${largo(d)}`);
+      $('.calendar__weekday-name', dia).textContent = DIAS_CORTOS[d.getDay()];
+      $('.calendar__weekday-num', dia).textContent = String(d.getDate());
+      const cuerpo = $('.calendar__weekday-body', dia);
+      cuerpo.append(...delDia.map((c) => tarjeta(c, true)));
+      if (atiende) {
+        const p = ui.clonar('tpl-cal-libres');
+        p.textContent = `${plural(libres, 'franja')} libre${libres === 1 ? '' : 's'}`;
+        cuerpo.append(p);
+      } else if (!delDia.length) cuerpo.append(vacio('Sin atención'));
+      return dia;
+    });
+    cont.replaceChildren(...dias);
   }
 
   function vistaMes() {
     const cont = $('.calendar__month', calendario);
     if (!cont) return;
     const primero = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
-    const inicio = lunesDe(primero);
     const hoy = iso(new Date());
-    let html = `<div class="calendar__month-row calendar__month-head" aria-hidden="true">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => `<span>${d}</span>`).join('')}</div>`;
-    let d = inicio;
+    const filas = [ui.clonar('tpl-cal-mes-cabecera')];
+    let d = lunesDe(primero);
     for (let semana = 0; semana < 6; semana++) {
       if (semana > 3 && d.getMonth() !== cursor.getMonth()) break;
-      html += '<div class="calendar__month-row">';
+      const fila = ui.clonar('tpl-cal-mes-fila');
       for (let i = 0; i < 7; i++, d = sumarDias(d, 1)) {
         const fecha = iso(d);
         const n = citasDelDia(fecha).filter((c) => c.estado_cita !== 'CANCELADA').length;
-        html += `<div><div class="calendar__month-cell ${d.getMonth() !== cursor.getMonth() ? 'is-outside' : ''} ${fecha === hoy ? 'is-today' : ''}" role="button" tabindex="0" data-action="ir-dia" data-fecha="${fecha}" aria-label="${largo(d)}: ${n} cita${n === 1 ? '' : 's'}">
-          <span class="calendar__month-num">${d.getDate()}</span>${n ? `<span class="calendar__month-count">${n} cita${n === 1 ? '' : 's'}</span>` : ''}</div></div>`;
+        const envoltura = ui.clonar('tpl-cal-mes-celda');
+        const celda = $('.calendar__month-cell', envoltura);
+        celda.classList.toggle('is-outside', d.getMonth() !== cursor.getMonth());
+        celda.classList.toggle('is-today', fecha === hoy);
+        celda.dataset.fecha = fecha;
+        celda.setAttribute('aria-label', `${largo(d)}: ${plural(n, 'cita')}`);
+        $('.calendar__month-num', celda).textContent = String(d.getDate());
+        const cuenta = $('.calendar__month-count', celda);
+        if (n) cuenta.textContent = plural(n, 'cita');
+        else cuenta.remove();
+        fila.append(envoltura);
       }
-      html += '</div>';
+      filas.push(fila);
     }
-    cont.innerHTML = html;
+    cont.replaceChildren(...filas);
   }
 
   function vistaLista() {
@@ -164,19 +227,23 @@
       .filter((c) => c.fecha_hora.startsWith(mes))
       .sort((a, b) => a.fecha_hora.localeCompare(b.fecha_hora));
     const dias = [...new Set(delMes.map((c) => c.fecha_hora.slice(0, 10)))];
-    cont.innerHTML = dias.length
-      ? dias
-          .map((fecha) => {
-            const items = delMes.filter((c) => c.fecha_hora.startsWith(fecha));
-            return `<section class="calendar__list-day"><h4 class="calendar__list-date">${largo(deIso(fecha))}<span class="calendar__list-count">${items.length}</span></h4>
-            <ul class="calendar__list-items" role="list">${items
-              .map(
-                (c) => `<li><button type="button" class="calendar__list-item" data-dialog-open="dlg-cita" data-registro="${esc(JSON.stringify(c))}"><span class="calendar__list-time">${fmt.hora(c.fecha_hora)}</span><span class="calendar__list-main"><strong>${esc(c.paciente_nombre)}</strong><span>${esc(c.motivo ?? c.servicio_nombre)}</span></span><span class="calendar__list-doctor">${esc(c.especialista_nombre)}</span>${ui.badge(c.estado_cita)}</button></li>`,
-              )
-              .join('')}</ul></section>`;
-          })
-          .join('')
-      : '<p class="calendar__empty calendar__empty--block">No hay citas este mes.</p>';
+    if (!dias.length) return cont.replaceChildren(vacio('No hay citas este mes.', { bloque: true }));
+    cont.replaceChildren(
+      ...dias.map((fecha) => {
+        const items = delMes.filter((c) => c.fecha_hora.startsWith(fecha));
+        const seccion = ui.rellenar(ui.clonar('tpl-cal-lista-dia'), { fecha: largo(deIso(fecha)), total: String(items.length) });
+        $('.calendar__list-items', seccion).append(
+          ...items.map((c) => {
+            const li = ui.rellenar(ui.clonar('tpl-cal-lista-item'), { hora: fmt.hora(c.fecha_hora), paciente: c.paciente_nombre, motivo: c.motivo ?? c.servicio_nombre, odontologo: c.especialista_nombre });
+            const boton = $('.calendar__list-item', li);
+            boton.dataset.registro = JSON.stringify(c);
+            boton.append(ui.badge(c.estado_cita));
+            return li;
+          }),
+        );
+        return seccion;
+      }),
+    );
   }
 
   function titulos() {
@@ -212,10 +279,7 @@
   function navegacionCalendario() {
     const navCal = calendario && $('.calendar__nav', calendario);
     if (!navCal || $('[data-action="cal-hoy"]', navCal)) return;
-    const grupo = document.createElement('div');
-    grupo.className = 'data-table__action-group';
-    grupo.innerHTML = `${ui.botonIcono('chevron-left', 'Anterior', 'data-action="cal-mover" data-paso="-1"')}<button type="button" class="btn btn--outline btn--sm" data-action="cal-hoy">Hoy</button>${ui.botonIcono('chevron-right', 'Siguiente', 'data-action="cal-mover" data-paso="1"')}`;
-    navCal.prepend(grupo);
+    navCal.prepend(ui.clonar('tpl-cal-navegacion'));
     navCal.style.display = 'flex';
     navCal.style.alignItems = 'center';
     navCal.style.gap = '0.75rem';
@@ -268,11 +332,10 @@
     if (f.estado) partes.push(`estado: ${fmt.titulo(f.estado.replace(/_/g, ' '))}`);
     if (f.activas) partes.push('sin canceladas');
     if (!aviso) {
-      aviso = document.createElement('div');
-      aviso.className = 'detail-alert detail-alert--info filtro-url';
+      aviso = ui.clonar('tpl-aviso-filtro');
       tabla.closest('.data-table')?.before(aviso);
     }
-    aviso.innerHTML = `<span class="detail-alert__icon" aria-hidden="true">${ui.icono('info')}</span><p class="detail-alert__body"><strong>Filtro desde reportes:</strong> ${esc(partes.join(' · '))}. <button type="button" class="btn btn--ghost btn--sm" data-action="quitar-filtro-url">Quitar filtro</button></p>`;
+    ui.rellenar(aviso, { filtro: partes.join(' · ') });
   }
   document.addEventListener('click', (event) => {
     if (!event.target.closest('[data-action="quitar-filtro-url"]')) return;
@@ -303,15 +366,17 @@
         } else ui.poner(tr, 'Paciente', c.paciente_nombre);
         ui.poner(tr, 'Odontólogo', c.especialista_nombre);
         ui.poner(tr, 'Tratamiento', c.servicio_nombre);
-        ui.poner(tr, 'Estado', ui.badge(c.estado_cita), true);
-        const acc = $('.data-table__actions', tr);
+        ui.poner(tr, 'Estado', ui.badge(c.estado_cita));
         const activa = ACTIVAS.includes(c.estado_cita);
         const de = `cita de ${c.paciente_nombre}`;
-        acc.innerHTML = `<div class="data-table__action-group">${
-          hrefHistoria ? `<a href="${hrefHistoria.replace(/#paciente-\d+/, `#paciente-${c.id_paciente}`)}" class="btn btn--ghost btn--sm btn--icon-only" aria-label="Ver historia clínica: ${esc(de)}" title="Ver historia clínica: ${esc(de)}">${ui.icono('file-text')}</a>` : ''
-        }${ui.botonIcono('eye', `Ver detalle: ${de}`, 'data-dialog-open="dlg-cita"')}${
-          activa && c.estado_cita === 'PROGRAMADA' && $('#dlg-completar') && (ROL === 'ADMINISTRADOR' || (esDoctor && c.id_especialista === yo.id_especialista)) ? ui.botonIcono('check-circle', `Marcar como completada: ${de}`, 'data-dialog-open="dlg-completar"') : ''
-        }${activa && puedeCancelar && $('#dlg-cancelar') ? ui.botonIcono('x', `Cancelar cita: ${de}`, 'data-dialog-open="dlg-cancelar"', 'btn--danger') : ''}</div>`;
+        $('.data-table__actions', tr).replaceChildren(
+          ui.grupoAcciones(
+            hrefHistoria && ui.enlaceIcono('file-text', `Ver historia clínica: ${de}`, hrefHistoria.replace(/#paciente-\d+/, `#paciente-${c.id_paciente}`)),
+            ui.botonIcono('eye', `Ver detalle: ${de}`, { dialogOpen: 'dlg-cita' }),
+            activa && c.estado_cita === 'PROGRAMADA' && $('#dlg-completar') && (ROL === 'ADMINISTRADOR' || (esDoctor && c.id_especialista === yo.id_especialista)) && ui.botonIcono('check-circle', `Marcar como completada: ${de}`, { dialogOpen: 'dlg-completar' }),
+            activa && puedeCancelar && $('#dlg-cancelar') && ui.botonIcono('x', `Cancelar cita: ${de}`, { dialogOpen: 'dlg-cancelar' }, 'btn--danger'),
+          ),
+        );
       },
       {
         key: (c) => c.id_cita,
@@ -342,17 +407,13 @@
       const c = dlgCita._registro;
       if (!c) return;
       $('.modal-form__title', dlgCita).textContent = `Cita #${c.id_cita}`;
-      const valores = {
-        'Fecha y hora': esc(fmt.fechaHora(c.fecha_hora)),
-        Paciente: esc(c.paciente_nombre),
-        Odontólogo: esc(c.especialista_nombre),
-        Tratamiento: esc(c.servicio_nombre),
-        Motivo: esc(c.motivo ?? '—'),
+      ui.datosLista(dlgCita, {
+        'Fecha y hora': fmt.fechaHora(c.fecha_hora),
+        Paciente: c.paciente_nombre,
+        Odontólogo: c.especialista_nombre,
+        Tratamiento: c.servicio_nombre,
+        Motivo: c.motivo ?? '—',
         Estado: ui.badge(c.estado_cita),
-      };
-      $$('.data-list > div', dlgCita).forEach((fila) => {
-        const k = $('dt', fila)?.textContent.trim();
-        if (k in valores) $('dd', fila).innerHTML = valores[k];
       });
       const activa = ACTIVAS.includes(c.estado_cita);
       const opciones = [
@@ -363,7 +424,7 @@
         activa && puedeCancelar && $('#dlg-cancelar') && ['cancelar', 'Cancelar cita'],
       ].filter(Boolean);
       const select = $('[name="accion"]', dlgCita);
-      select.innerHTML = '<option value="" disabled selected>Selecciona una acción…</option>' + opciones.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+      select.replaceChildren(ui.opcion('Selecciona una acción…', '', { disabled: true, selected: true }), ...opciones.map(([v, t]) => ui.opcion(t, v)));
       select.disabled = !opciones.length;
       $('[type="submit"]', dlgCita).disabled = !opciones.length;
     });
@@ -396,11 +457,7 @@
 
   /** Abre otro diálogo como si se hubiera pulsado un botón de la fila de esa cita. */
   function abrirCon(idDialogo, registro, modo) {
-    const falso = document.createElement('button');
-    falso.dataset.dialogOpen = idDialogo;
-    if (modo) falso.dataset.dialogMode = modo;
-    falso.dataset.registro = JSON.stringify(registro);
-    window.DC.nav.openDialog(falso);
+    ui.abrirDialogo(idDialogo, { dialogMode: modo, registro });
   }
 
   /* ---------- Completar / cancelar ---------- */
@@ -421,7 +478,7 @@
       if (!c) return;
       const msg = $('.dialog__message', d);
       msg.dataset.base ??= msg.textContent.trim();
-      msg.innerHTML = `<strong>${esc(c.paciente_nombre)}</strong> · ${esc(fmt.fechaHora(c.fecha_hora))} · ${esc(c.especialista_nombre)}<br>${esc(msg.dataset.base)}`;
+      msg.replaceChildren(ui.rellenar(ui.clonar('tpl-mensaje-cita'), { paciente: c.paciente_nombre, fecha: fmt.fechaHora(c.fecha_hora), odontologo: c.especialista_nombre, base: msg.dataset.base }));
     });
   }
 
@@ -469,13 +526,12 @@
     const excluir = dlgAgendar.dataset.modo === 'reprogramar' ? dlgAgendar._registro?.id_cita ?? 0 : 0;
     const previa = sel.value;
     if (!fecha || !e) {
-      sel.innerHTML = `<option value="" disabled selected>${!e ? 'Elige primero el odontólogo…' : 'Elige primero la fecha…'}</option>`;
+      ui.mensajeSelect(sel, !e ? 'Elige primero el odontólogo…' : 'Elige primero la fecha…');
       return;
     }
     const libres = franjas(e, fecha, excluir).filter((f) => !f.cita && !f.pasada);
-    sel.innerHTML = libres.length
-      ? '<option value="" disabled selected>Seleccione la hora…</option>' + libres.map((f) => `<option value="${f.hora}">${f.hora} – ${f.fin}</option>`).join('')
-      : `<option value="" disabled selected>${e.nombre} no tiene franjas libres el ${fmt.diaSemana(fecha).toLowerCase()} ${fmt.fecha(fecha)}</option>`;
+    if (libres.length) sel.replaceChildren(ui.opcion('Seleccione la hora…', '', { disabled: true, selected: true }), ...libres.map((f) => ui.opcion(`${f.hora} – ${f.fin}`, f.hora)));
+    else ui.mensajeSelect(sel, `${e.nombre} no tiene franjas libres el ${fmt.diaSemana(fecha).toLowerCase()} ${fmt.fecha(fecha)}`);
     if (libres.some((f) => f.hora === previa)) sel.value = previa;
   }
 
@@ -539,12 +595,7 @@
     const dia = t.closest('[data-action="ir-dia"]');
     if (dia) return irADia(dia.dataset.fecha);
     const franja = t.closest('[data-action="agendar-franja"]');
-    if (franja) {
-      const falso = document.createElement('button');
-      falso.dataset.dialogOpen = 'dlg-agendar';
-      Object.assign(falso.dataset, { fecha: franja.dataset.fecha, hora: franja.dataset.hora, especialista: franja.dataset.especialista });
-      window.DC.nav.openDialog(falso);
-    }
+    if (franja) ui.abrirDialogo('dlg-agendar', { fecha: franja.dataset.fecha, hora: franja.dataset.hora, especialista: franja.dataset.especialista });
     // Las pestañas Día/Semana/Mes/Lista cambian data-view: se vuelven a dibujar los títulos.
     if (t.closest('[data-tab]') && calendario?.contains(t)) setTimeout(() => (sincronizarVistas(), titulos()));
   });
@@ -566,7 +617,7 @@
     especialistas = await api.get('/especialistas');
     if (selEsp) {
       const propios = esDoctor ? especialistas.filter((e) => e.id_especialista === yo.id_especialista) : especialistas;
-      selEsp.innerHTML = (esDoctor ? '' : '<option value="ALL">Todos los odontólogos</option>') + propios.map((e) => `<option value="${e.id_especialista}">${esc(e.nombre)}${e.estado === 'ACTIVO' ? '' : ' (inactivo)'}</option>`).join('');
+      selEsp.replaceChildren(...(esDoctor ? [] : [ui.opcion('Todos los odontólogos', 'ALL')]), ...propios.map((e) => ui.opcion(`${e.nombre}${e.estado === 'ACTIVO' ? '' : ' (inactivo)'}`, e.id_especialista)));
       selEsp.value = filtroEsp;
     }
     try {
@@ -582,5 +633,5 @@
       throw err;
     }
     await prepararFormulario();
-  });
+  }, ['citas']);
 })();

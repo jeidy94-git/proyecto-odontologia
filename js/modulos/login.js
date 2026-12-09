@@ -4,13 +4,17 @@
   'use strict';
   const { api, sesion, ui } = window.DC;
 
-  function mensajeEn(form, texto) {
+  /** Error general del formulario: se clona #tpl-error-formulario (partials/ui.html) la primera vez. */
+  async function mensajeEn(form, texto) {
     let p = form.querySelector('.modal-form__error');
     if (!p) {
-      p = document.createElement('p');
-      p.className = 'modal-form__error';
-      p.setAttribute('role', 'alert');
-      form.prepend(p);
+      if (!texto) return;
+      await ui.plantillas('ui');
+      p = form.querySelector('.modal-form__error');
+      if (!p) {
+        p = ui.clonar('tpl-error-formulario');
+        form.prepend(p);
+      }
     }
     p.textContent = texto;
   }

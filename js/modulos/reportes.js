@@ -1,12 +1,13 @@
 /* admin/reportes.html — indicadores y gráficas con los datos reales.
    GET /api/citas · GET /api/ventas · GET /api/ventas/resumen
-   Las gráficas son SVG hechos aquí (sin librerías): mismas clases que traía el HTML (chart__bar,
+   Las gráficas son SVG sin librerías: cada pieza (guía, barra, categoría, enlace) se clona de
+   partials/reportes.html y aquí solo se ponen coordenadas y textos. Mismas clases (chart__bar,
    chart__value…), y cada una tiene su tabla equivalente ("Ver tabla") para lectores de pantalla.
    Cada barra enlaza a citas.html con el filtro (desde, hasta, id_servicio, id_especialista, estado). */
 (() => {
   'use strict';
   const { api, ui, RAIZ } = window.DC;
-  const { $$, fmt, esc } = ui;
+  const { $$, fmt } = ui;
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
   const ESTADOS = { PENDIENTE_CONFIRMACION: 'Por confirmar', PROGRAMADA: 'Programada', COMPLETADA: 'Completada', CANCELADA: 'Cancelada' };
@@ -22,49 +23,97 @@
     return redondo * 3;
   }
 
+  /** Clona una pieza SVG de partials/reportes.html (va envuelta en <svg>) y le pone atributos. */
+  function pieza(id) {
+    const nodos = [...ui.clonar(id).children];
+    return { nodos, attr: (i, a) => Object.entries(a).forEach(([k, v]) => nodos[i].setAttribute(k, v)) };
+  }
+
+  /** Zona clicable de la barra: enlace a citas.html con su filtro, con title y aria-label. */
+  function enlace(d, rect) {
+    const [a] = pieza('tpl-graf-enlace').nodos;
+    const texto = `${d.nombre}: ${d.valor} citas. Ver estas citas`;
+    a.setAttribute('href', d.href);
+    a.setAttribute('aria-label', texto);
+    a.querySelector('title').textContent = texto;
+    Object.entries(rect).forEach(([k, v]) => a.querySelector('rect').setAttribute(k, v));
+    return a;
+  }
+
+  function texto(id, contenido, attrs) {
+    const { nodos, attr } = pieza(id);
+    attr(0, attrs);
+    nodos[0].textContent = contenido;
+    return nodos[0];
+  }
+
   function barrasVerticales(svg, datos) {
     const [x0, x1, base, tope] = [40, 552, 230, 24];
     const max = ejeMax(Math.max(0, ...datos.map((d) => d.valor)));
     const ancho = (x1 - x0) / datos.length;
     const y = (v) => base - ((tope - base) * -v) / max;
-    let html = '';
+    const hijos = [];
     for (let i = 0; i <= 3; i++) {
       const v = (max / 3) * i;
       const yy = Math.round(y(v)) + 0.5;
-      html += `<line x1="${x0}" x2="${x1}" y1="${yy}" y2="${yy}" class="${i === 0 ? 'chart__baseline' : 'chart__grid'}"></line><text x="32" y="${yy + 4}" class="chart__tick" text-anchor="end">${Math.round(v)}</text>`;
+      const { nodos, attr } = pieza('tpl-graf-guia');
+      attr(0, { x1: x0, x2: x1, y1: yy, y2: yy, class: i === 0 ? 'chart__baseline' : 'chart__grid' });
+      attr(1, { y: yy + 4 });
+      nodos[1].textContent = Math.round(v);
+      hijos.push(...nodos);
     }
     datos.forEach((d, i) => {
       const cx = x0 + ancho * i + ancho / 2;
       if (d.valor > 0) {
         const yt = y(d.valor);
-        html += `<path d="M${cx - 12},${base}V${yt + 4}Q${cx - 12},${yt} ${cx - 8},${yt}H${cx + 8}Q${cx + 12},${yt} ${cx + 12},${yt + 4}V${base}Z" class="chart__bar"></path><text x="${cx}" y="${yt - 7}" class="chart__value" text-anchor="middle">${d.valor}</text>`;
+        const { nodos, attr } = pieza('tpl-graf-barra');
+        attr(0, { d: `M${cx - 12},${base}V${yt + 4}Q${cx - 12},${yt} ${cx - 8},${yt}H${cx + 8}Q${cx + 12},${yt} ${cx + 12},${yt + 4}V${base}Z` });
+        attr(1, { x: cx, y: yt - 7, 'text-anchor': 'middle' });
+        nodos[1].textContent = d.valor;
+        hijos.push(...nodos);
       }
-      html += `<text x="${cx}" y="250" class="chart__category" text-anchor="middle">${esc(d.corto)}</text>
-        <a href="${esc(d.href)}" class="chart__link" aria-label="${esc(`${d.nombre}: ${d.valor} citas. Ver estas citas`)}"><title>${esc(`${d.nombre}: ${d.valor} citas. Ver estas citas`)}</title><rect x="${x0 + ancho * i}" y="${tope}" width="${ancho}" height="${base - tope}" class="chart__hit"></rect></a>`;
+      hijos.push(
+        texto('tpl-graf-categoria', d.corto, { x: cx, y: 250, 'text-anchor': 'middle' }),
+        enlace(d, { x: x0 + ancho * i, y: tope, width: ancho, height: base - tope }),
+      );
     });
     svg.setAttribute('viewBox', '0 0 560 260');
-    svg.innerHTML = html;
+    svg.replaceChildren(...hijos);
   }
 
   function barrasHorizontales(svg, datos) {
     const max = Math.max(1, ...datos.map((d) => d.valor));
-    let html = '';
+    const hijos = [];
     datos.forEach((d, i) => {
       const y0 = i * 46;
       const w = (d.valor / max) * 476;
-      html += `<text x="0" y="${y0 + 14}" class="chart__category">${esc(d.nombre)}</text>`;
-      if (d.valor > 0) html += `<path d="M0,${y0 + 22}H${Math.max(w - 4, 0)}Q${w},${y0 + 22} ${w},${y0 + 26}V${y0 + 34}Q${w},${y0 + 38} ${Math.max(w - 4, 0)},${y0 + 38}H0Z" class="chart__bar"></path>`;
-      html += `<text x="${d.valor > 0 ? w + 8 : 8}" y="${y0 + 35}" class="chart__value">${d.valor}</text>
-        <a href="${esc(d.href)}" class="chart__link" aria-label="${esc(`${d.nombre}: ${d.valor} citas. Ver estas citas`)}"><title>${esc(`${d.nombre}: ${d.valor} citas. Ver estas citas`)}</title><rect x="0" y="${y0}" width="560" height="46" class="chart__hit"></rect></a>`;
+      hijos.push(texto('tpl-graf-categoria', d.nombre, { x: 0, y: y0 + 14 }));
+      if (d.valor > 0) {
+        const { nodos, attr } = pieza('tpl-graf-barra');
+        attr(0, { d: `M0,${y0 + 22}H${Math.max(w - 4, 0)}Q${w},${y0 + 22} ${w},${y0 + 26}V${y0 + 34}Q${w},${y0 + 38} ${Math.max(w - 4, 0)},${y0 + 38}H0Z` });
+        attr(1, { x: w + 8, y: y0 + 35 });
+        nodos[1].textContent = d.valor;
+        hijos.push(...nodos);
+      } else hijos.push(texto('tpl-graf-valor', d.valor, { x: 8, y: y0 + 35 }));
+      hijos.push(enlace(d, { x: 0, y: y0, width: 560, height: 46 }));
     });
     svg.setAttribute('viewBox', `0 0 560 ${Math.max(46, datos.length * 46)}`);
-    svg.innerHTML = html;
+    svg.replaceChildren(...hijos);
   }
 
   function tabla(figura, datos) {
     const cuerpo = figura.querySelector('.chart__table tbody');
     if (!cuerpo) return;
-    cuerpo.innerHTML = datos.map((d) => `<tr><th scope="row"><a href="${esc(d.href)}" class="link">${esc(d.nombre)}</a></th><td class="is-right">${d.valor}</td></tr>`).join('');
+    cuerpo.replaceChildren(
+      ...datos.map((d) => {
+        const tr = ui.clonar('tpl-graf-fila');
+        const a = tr.querySelector('a');
+        a.href = d.href;
+        a.textContent = d.nombre;
+        tr.querySelector('td').textContent = d.valor;
+        return tr;
+      }),
+    );
   }
 
   function grafica(titulo, datos, vertical = false) {
@@ -143,5 +192,5 @@
     });
   }
 
-  ui.iniciar(cargar);
+  ui.iniciar(cargar, ['reportes']);
 })();
