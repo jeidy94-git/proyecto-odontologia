@@ -7,7 +7,10 @@
    - Tabla "Lista" con búsqueda y filtros por estado.
    - Un solo diálogo de detalle (#dlg-cita) con las acciones que permite el estado y el rol:
      confirmar, completar, reprogramar, cancelar y abrir la historia clínica.
-   - Agendar / reprogramar: el select de hora solo ofrece franjas libres dentro del horario. */
+   - Agendar / reprogramar: el select de hora solo ofrece franjas libres dentro del horario.
+   - Festivos de Colombia (spec 013): services/festivos.js (Nager.Date). Se marcan en las vistas
+     día, semana y mes, y no se ofrecen horas en un festivo. Si Nager.Date falla, se muestra el
+     bloque de error maquetado y la agenda sigue sin marcas. */
 (() => {
   'use strict';
   const { api, ui, sesion } = window.DC;
@@ -33,6 +36,7 @@
   let especialistas = [];
   let cursor = new Date(); // fecha que muestra el calendario
   let filtroEsp = esDoctor ? String(yo.id_especialista) : 'ALL';
+  let festivos = new Map(); // 'AAAA-MM-DD' → nombre local (spec 013)
 
   /* ---------- Fechas ---------- */
   const iso = (d) => fmt.iso(d);
@@ -52,6 +56,44 @@
     const d = new Date();
     return { fecha: iso(d), min: d.getHours() * 60 + d.getMinutes() };
   };
+
+  /* ---------- Festivos (spec 013 · Nager.Date) ---------- */
+  const festivoDe = (fecha) => festivos.get(fecha) ?? null;
+  const marcaFestivo = (nombre) => ui.rellenar(ui.clonar('tpl-cal-festivo'), { nombre });
+  const aniosPedidos = new Set();
+
+  /** Muestra el bloque [data-festivos] indicado ('cargando' | 'error') o ninguno (null). */
+  function estadoFestivos(cual) {
+    $$('[data-festivos]').forEach((el) => (el.hidden = el.dataset.festivos !== cual));
+  }
+
+  /** Años que toca el calendario visible (la vista mes empieza en el lunes anterior al día 1). */
+  function aniosVisibles() {
+    const primero = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+    const ultimo = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
+    return [cursor, lunesDe(cursor), sumarDias(lunesDe(cursor), 6), lunesDe(primero), sumarDias(ultimo, 6)].map((d) => d.getFullYear());
+  }
+
+  /** Pide a Nager.Date los años que falten; al llegar, repinta el calendario y las horas. */
+  function asegurarFestivos(anios = aniosVisibles()) {
+    const servicio = window.DC.festivos;
+    const faltan = [...new Set(anios)].filter((a) => !aniosPedidos.has(a));
+    if (!servicio || !faltan.length) return Promise.resolve();
+    faltan.forEach((a) => aniosPedidos.add(a));
+    if (!faltan.every(servicio.enCache)) estadoFestivos('cargando');
+    return servicio
+      .deAnios(...faltan)
+      .then((nuevos) => {
+        festivos = new Map([...festivos, ...nuevos]);
+        estadoFestivos(null);
+        pintarCalendario();
+        actualizarHoras();
+      })
+      .catch(() => {
+        faltan.forEach((a) => aniosPedidos.delete(a)); // se reintenta al volver a navegar
+        estadoFestivos('error');
+      });
+  }
 
   /* ---------- Datos derivados ---------- */
   const visiblesEsp = () => especialistas.filter((e) => (filtroEsp === 'ALL' ? e.estado === 'ACTIVO' || citas.some((c) => c.id_especialista === e.id_especialista) : String(e.id_especialista) === filtroEsp));
@@ -128,9 +170,11 @@
     const cont = $('.calendario-vista--dia .calendar__day', calendario);
     if (!cont) return;
     const esps = visiblesEsp();
+    const festivo = festivoDe(fecha);
     cont.classList.toggle('calendar__day--multi', esps.length > 1);
     const columnas = esps.map((e) => {
-      const fs = franjas(e, fecha);
+      // En un festivo no se ofrecen franjas libres: solo se ven las citas que ya existieran.
+      const fs = festivo ? franjas(e, fecha).filter((f) => f.cita) : franjas(e, fecha);
       // Citas fuera de las franjas (p. ej. canceladas o de un horario que ya cambió): también se ven.
       const extra = citasDelDia(fecha).filter((c) => c.id_especialista === e.id_especialista && !fs.some((f) => f.cita?.id_cita === c.id_cita));
       const col = ui.clonar('tpl-cal-columna');
@@ -153,7 +197,7 @@
       } else col.append(vacio('No atiende este día.', { icono: 'calendar' }));
       return col;
     });
-    cont.replaceChildren(...(columnas.length ? columnas : [vacio('No hay odontólogos para mostrar.', { bloque: true })]));
+    cont.replaceChildren(...(festivo ? [marcaFestivo(festivo)] : []), ...(columnas.length ? columnas : [vacio('No hay odontólogos para mostrar.', { bloque: true })]));
   }
 
   function vistaSemana() {
@@ -166,24 +210,27 @@
       const fecha = iso(d);
       const delDia = citasDelDia(fecha);
       const esps = visiblesEsp();
-      const atiende = esps.some((e) => e.horarios.some((h) => h.dia_semana === fmt.diaSemana(d)));
+      const festivo = festivoDe(fecha);
+      const atiende = !festivo && esps.some((e) => e.horarios.some((h) => h.dia_semana === fmt.diaSemana(d)));
       const libres = esps.reduce((n, e) => n + franjas(e, fecha).filter((f) => !f.cita && !f.pasada).length, 0);
       const dia = ui.clonar('tpl-cal-dia-semana');
       dia.classList.toggle('is-off', !atiende);
+      dia.classList.toggle('is-festivo', Boolean(festivo));
       dia.classList.toggle('is-today', fecha === hoy);
-      dia.setAttribute('aria-label', largo(d));
+      dia.setAttribute('aria-label', festivo ? `${largo(d)} · festivo: ${festivo}` : largo(d));
       const cabeza = $('.calendar__weekday-head', dia);
       cabeza.dataset.fecha = fecha;
       cabeza.setAttribute('aria-label', `Ver el día ${largo(d)}`);
       $('.calendar__weekday-name', dia).textContent = DIAS_CORTOS[d.getDay()];
       $('.calendar__weekday-num', dia).textContent = String(d.getDate());
       const cuerpo = $('.calendar__weekday-body', dia);
+      if (festivo) cuerpo.append(marcaFestivo(festivo));
       cuerpo.append(...delDia.map((c) => tarjeta(c, true)));
       if (atiende) {
         const p = ui.clonar('tpl-cal-libres');
         p.textContent = `${plural(libres, 'franja')} libre${libres === 1 ? '' : 's'}`;
         cuerpo.append(p);
-      } else if (!delDia.length) cuerpo.append(vacio('Sin atención'));
+      } else if (!delDia.length && !festivo) cuerpo.append(vacio('Sin atención'));
       return dia;
     });
     cont.replaceChildren(...dias);
@@ -206,12 +253,15 @@
         const celda = $('.calendar__month-cell', envoltura);
         celda.classList.toggle('is-outside', d.getMonth() !== cursor.getMonth());
         celda.classList.toggle('is-today', fecha === hoy);
+        const festivo = festivoDe(fecha);
+        celda.classList.toggle('is-festivo', Boolean(festivo));
         celda.dataset.fecha = fecha;
-        celda.setAttribute('aria-label', `${largo(d)}: ${plural(n, 'cita')}`);
+        celda.setAttribute('aria-label', `${largo(d)}${festivo ? ` · festivo: ${festivo}` : ''}: ${plural(n, 'cita')}`);
         $('.calendar__month-num', celda).textContent = String(d.getDate());
         const cuenta = $('.calendar__month-count', celda);
         if (n) cuenta.textContent = plural(n, 'cita');
         else cuenta.remove();
+        if (festivo) celda.append(marcaFestivo(festivo));
         fila.append(envoltura);
       }
       filas.push(fila);
@@ -267,6 +317,7 @@
 
   function pintarCalendario() {
     if (!calendario) return;
+    asegurarFestivos();
     sincronizarVistas();
     titulos();
     vistaDia();
@@ -525,6 +576,20 @@
     const e = especialistas.find((x) => x.id_especialista === idEsp);
     const excluir = dlgAgendar.dataset.modo === 'reprogramar' ? dlgAgendar._registro?.id_cita ?? 0 : 0;
     const previa = sel.value;
+    const aviso = $('[data-festivo-aviso]', formAgendar);
+    const inFecha = $('[name="fecha"]', formAgendar);
+    const festivo = fecha && festivoDe(fecha);
+    if (aviso) {
+      aviso.hidden = !festivo;
+      aviso.textContent = festivo ? `El ${fmt.fecha(fecha)} es festivo (${festivo}); elige otro día.` : '';
+    }
+    inFecha.setCustomValidity(festivo ? 'Es un día festivo: elige otro día.' : '');
+    sel.disabled = Boolean(festivo);
+    if (festivo) {
+      ui.mensajeSelect(sel, 'No se atiende en festivos');
+      return;
+    }
+    if (fecha) asegurarFestivos([Number(fecha.slice(0, 4))]);
     if (!fecha || !e) {
       ui.mensajeSelect(sel, !e ? 'Elige primero el odontólogo…' : 'Elige primero la fecha…');
       return;

@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="../../assets/css/responsive.css" />
     <script defer src="../../config.js"></script>
     <script defer src="../../services/api.js"></script>
+    <script defer src="../../services/festivos.js"></script>
     <script defer src="../../templates/navigation.js"></script>
     <script defer src="../../templates/ui.js"></script>
     <script defer src="../../pages/modulos/citas.js"></script>
@@ -763,6 +764,9 @@
                         </div>
                       </div>
                     </div>
+                    <!-- Festivos de Colombia (spec 013, Nager.Date): services/festivos.js; citas.js solo muestra uno de estos bloques -->
+                    <p class="calendar__festivos" data-festivos="cargando" role="status" hidden>Consultando los festivos del calendario…</p>
+                    <p class="calendar__festivos calendar__festivos--error" data-festivos="error" role="status" hidden>No se pudieron consultar los festivos (Nager.Date). La agenda funciona sin marcarlos.</p>
                     <div class="calendar__body">
                       <div class="vista calendario-vista--dia" data-vista="dia" data-tab-panel="dia">
                         <div class="calendar__day calendar__day--multi">
@@ -1194,6 +1198,7 @@
               <label class="label" for="agendar-fecha"
                 >Fecha<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label
               ><input id="agendar-fecha" name="fecha" type="date" class="input" required="" min="2026-10-26" />
+              <p class="field__hint field__hint--festivo" data-festivo-aviso role="status" hidden></p>
             </div>
             <div class="field">
               <label class="label" for="agendar-hora"

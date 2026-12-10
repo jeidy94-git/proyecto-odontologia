@@ -31,6 +31,11 @@
   <div class="calendar__slots"></div>
 </template>
 
+<!-- Marca de día festivo (spec 013): «Festivo: <nombre local>» en las vistas día, semana y mes -->
+<template id="tpl-cal-festivo">
+  <p class="calendar__festivo-marca"><span class="calendar__festivo-etiqueta">Festivo:</span> <span data-campo="nombre"></span></p>
+</template>
+
 <!-- Vista Semana: un día con su encabezado y cuerpo -->
 <template id="tpl-cal-dia-semana">
   <section class="calendar__weekday" aria-label=""><div class="calendar__weekday-head" role="button" tabindex="0" data-action="ir-dia" data-fecha="" aria-label=""><span class="calendar__weekday-name"></span><span class="calendar__weekday-num"></span></div><div class="calendar__weekday-body"></div></section>

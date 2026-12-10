@@ -3,7 +3,10 @@
    POST /api/citas → queda PENDIENTE_CONFIRMACION hasta que recepción la confirme.
    agendar.html?cita=N → reprograma la cita N con PUT /api/citas/N (vuelve a quedar por confirmar).
    Las horas que se ofrecen son las del horario del odontólogo ese día menos las ocupadas; aun así,
-   la regla RN-02 la vuelve a revisar el backend dentro de una transacción. */
+   la regla RN-02 la vuelve a revisar el backend dentro de una transacción.
+   Festivos (spec 013): si la fecha es festiva (services/festivos.js → Nager.Date) se avisa en el
+   bloque [data-festivo-aviso] maquetado bajo la fecha y no se ofrecen horas. Si Nager.Date no
+   responde, se sigue sin bloquear (recepción confirma la cita). */
 (() => {
   'use strict';
   const { api, ui, RAIZ } = window.DC;
@@ -36,11 +39,40 @@
   }
 
   const ELIGE = 'Elige primero la fecha y el odontólogo…';
+  const avisoFestivo = $('[data-festivo-aviso]', form);
+
+  /** Nombre del festivo de esa fecha, o null. Sin servicio o con Nager.Date caído: null (no bloquea). */
+  async function festivoDe(fecha) {
+    if (!window.DC.festivos || !fecha) return null;
+    try {
+      const mapa = await window.DC.festivos.delAnio(Number(fecha.slice(0, 4)));
+      return mapa.get(fecha) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Aviso bajo la fecha + fecha inválida para el formulario mientras sea festivo (RF-FES-04). */
+  function marcarFestivo(fecha, nombre) {
+    if (avisoFestivo) {
+      avisoFestivo.hidden = !nombre;
+      avisoFestivo.textContent = nombre ? `El ${fmt.fecha(fecha)} es festivo (${nombre}); elige otro día.` : '';
+    }
+    inFecha.setCustomValidity(nombre ? 'Es un día festivo: elige otro día.' : '');
+    selHora.disabled = Boolean(nombre);
+  }
 
   /** Horas libres del odontólogo elegido en la fecha elegida (franjas de 30 min). */
   async function pintarHoras() {
     const fecha = inFecha.value;
     const esp = especialistas.find((e) => String(e.id_especialista) === valorRadio('id_especialista'));
+    const festivo = await festivoDe(fecha);
+    if (fecha !== inFecha.value) return; // cambiaron la fecha mientras se consultaba
+    marcarFestivo(fecha, festivo);
+    if (festivo) {
+      ui.mensajeSelect(selHora, 'No se atiende en festivos');
+      return;
+    }
     if (!fecha || !esp) {
       ui.mensajeSelect(selHora, ELIGE);
       return;
@@ -86,6 +118,7 @@
     }
     const c = await api.post('/citas', cuerpo);
     form.reset();
+    marcarFestivo('', null);
     ui.mensajeSelect(selHora, ELIGE);
     return `Solicitud enviada: ${c.servicio_nombre} con ${c.especialista_nombre} el ${fmt.fechaHora(c.fecha_hora)}. Recepción te confirmará la cita.`;
   });

@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="../../assets/css/responsive.css" />
     <script defer src="../../config.js"></script>
     <script defer src="../../services/api.js"></script>
+    <script defer src="../../services/festivos.js"></script>
     <script defer src="../../templates/navigation.js"></script>
     <script defer src="../../templates/ui.js"></script>
     <script defer src="../../pages/modulos/agendar.js"></script>
@@ -578,12 +579,12 @@
                 <form class="agendar" data-form="agendar" data-toast="toast-solicitud">
                   <div class="modal-form__error" role="alert"></div>
                   <div class="form-grid">
-                    false
                     <div class="field">
                       <label class="label" for="agendar-fecha"
                         >Fecha<span class="label__required" aria-hidden="true">*</span
                         ><span class="u-visually-hidden">(obligatorio)</span></label
                       ><input id="agendar-fecha" name="fecha" type="date" class="input" required="" min="2026-10-26" />
+                      <p class="field__hint field__hint--festivo" data-festivo-aviso role="status" hidden></p>
                     </div>
                     <div class="field">
                       <label class="label" for="agendar-hora"
