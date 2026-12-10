@@ -515,102 +515,6 @@
                   <button type="button" class="popover__action" data-action="leer-notificaciones">Marcar todas como leídas</button>
                 </div>
                 <ul class="notif-list" role="list">
-                  <li>
-                    <button type="button" class="notif-item notif-item--warning is-unread" data-action="leer-notificacion">
-                      <span class="notif-item__icon" aria-hidden="true"
-                        ><svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon"
-                          focusable="false"
-                          aria-hidden="true"
-                        >
-                          <use href="#icon-alert-triangle"></use></svg></span
-                      ><span class="notif-item__body"
-                        ><span class="notif-item__title">Cita cancelada<span class="u-visually-hidden"> (sin leer)</span></span
-                        ><span class="notif-item__message">Carolina Villa canceló su cita de ortodoncia.</span
-                        ><span class="notif-item__time">hace 24 minutos</span></span
-                      >
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="notif-item notif-item--info is-unread" data-action="leer-notificacion">
-                      <span class="notif-item__icon" aria-hidden="true"
-                        ><svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon"
-                          focusable="false"
-                          aria-hidden="true"
-                        >
-                          <use href="#icon-info"></use></svg></span
-                      ><span class="notif-item__body"
-                        ><span class="notif-item__title">Solicitud de cita<span class="u-visually-hidden"> (sin leer)</span></span
-                        ><span class="notif-item__message">Mateo Londoño solicitó una cita (pendiente de confirmación).</span
-                        ><span class="notif-item__time">hace 2 horas</span></span
-                      >
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="notif-item notif-item--success is-unread" data-action="leer-notificacion">
-                      <span class="notif-item__icon" aria-hidden="true"
-                        ><svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon"
-                          focusable="false"
-                          aria-hidden="true"
-                        >
-                          <use href="#icon-check-circle"></use></svg></span
-                      ><span class="notif-item__body"
-                        ><span class="notif-item__title">Pago registrado<span class="u-visually-hidden"> (sin leer)</span></span
-                        ><span class="notif-item__message">Abono de $ 150.000 a la venta #5.</span
-                        ><span class="notif-item__time">hace 5 horas</span></span
-                      >
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="notif-item notif-item--info" data-action="leer-notificacion">
-                      <span class="notif-item__icon" aria-hidden="true"
-                        ><svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon"
-                          focusable="false"
-                          aria-hidden="true"
-                        >
-                          <use href="#icon-info"></use></svg></span
-                      ><span class="notif-item__body"
-                        ><span class="notif-item__title">Novedad operativa</span
-                        ><span class="notif-item__message">Falla técnica en lámpara de fotocurado (Consultorio 1).</span
-                        ><span class="notif-item__time">ayer</span></span
-                      >
-                    </button>
-                  </li>
                 </ul>
               </div>
             </div>
@@ -808,285 +712,100 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        data-key="3"
-                        data-filtro="ACTIVO"
-                        data-buscar="dr. andres ramirez endodoncia rm-1003"
-                        data-registro='{"id_especialista":3,"id_personal":5,"especialidad":"Endodoncia","registro_medico":"RM-1003","nombre":"Dr. Andrés Ramírez","nombres":"Dr. Andrés","apellidos":"Ramírez","telefono":"3009990005","estado":"ACTIVO","horarios":[{"id_horario":4,"id_especialista":3,"dia_semana":"Miércoles","hora_inicio":"10:00:00","hora_fin":"16:00:00"},{"id_horario":15,"id_especialista":3,"dia_semana":"Viernes","hora_inicio":"10:00:00","hora_fin":"16:00:00"}]}'
-                      >
-                        <td data-label="Especialista">
-                          <span class="cell-person"
-                            ><span
-                              class="avatar avatar--sm avatar--tone-3"
-                              title="Dr. Andrés Ramírez"
-                              role="img"
-                              aria-label="Dr. Andrés Ramírez"
-                              ><span aria-hidden="true">AR</span></span
-                            ><span>Dr. Andrés Ramírez</span></span
-                          >
-                        </td>
-                        <td data-label="Especialidad">Endodoncia</td>
-                        <td data-label="Registro">RM-1003</td>
-                        <td data-label="Celular">3009990005</td>
-                        <td data-label="Horario">Miércoles 10:00–16:00 · Viernes 10:00–16:00</td>
-                        <td data-label="Estado">
-                          <span class="badge badge--success badge--sm" data-estado="ACTIVO"
-                            ><span class="badge__dot" aria-hidden="true"></span>Activo</span
-                          >
-                        </td>
-                        <td class="is-right data-table__actions">
-                          <div class="data-table__action-group">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Horarios: Dr. Andrés Ramírez"
-                              title="Horarios: Dr. Andrés Ramírez" data-dialog-open="dlg-horarios-3">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-clock"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Editar: Dr. Andrés Ramírez"
-                              title="Editar: Dr. Andrés Ramírez" data-dialog-open="dlg-especialista-editar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-edit"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--danger btn--sm btn--icon-only"
-                              aria-label="Inactivar: Dr. Andrés Ramírez"
-                              title="Inactivar: Dr. Andrés Ramírez" data-dialog-open="dlg-inactivar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-x"></use>
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr
-                        data-key="1"
-                        data-filtro="ACTIVO"
-                        data-buscar="dr. roberto martinez odontologia general rm-1001"
-                        data-registro='{"id_especialista":1,"id_personal":3,"especialidad":"Odontología General","registro_medico":"RM-1001","nombre":"Dr. Roberto Martínez","nombres":"Dr. Roberto","apellidos":"Martínez","telefono":"3009990003","estado":"ACTIVO","horarios":[{"id_horario":1,"id_especialista":1,"dia_semana":"Lunes","hora_inicio":"08:00:00","hora_fin":"12:00:00"},{"id_horario":2,"id_especialista":1,"dia_semana":"Lunes","hora_inicio":"14:00:00","hora_fin":"18:00:00"},{"id_horario":5,"id_especialista":1,"dia_semana":"Martes","hora_inicio":"08:00:00","hora_fin":"12:00:00"},{"id_horario":6,"id_especialista":1,"dia_semana":"Martes","hora_inicio":"14:00:00","hora_fin":"18:00:00"},{"id_horario":7,"id_especialista":1,"dia_semana":"Miércoles","hora_inicio":"08:00:00","hora_fin":"12:00:00"},{"id_horario":8,"id_especialista":1,"dia_semana":"Miércoles","hora_inicio":"14:00:00","hora_fin":"18:00:00"},{"id_horario":9,"id_especialista":1,"dia_semana":"Jueves","hora_inicio":"08:00:00","hora_fin":"12:00:00"},{"id_horario":10,"id_especialista":1,"dia_semana":"Jueves","hora_inicio":"14:00:00","hora_fin":"18:00:00"},{"id_horario":11,"id_especialista":1,"dia_semana":"Viernes","hora_inicio":"08:00:00","hora_fin":"12:00:00"},{"id_horario":12,"id_especialista":1,"dia_semana":"Viernes","hora_inicio":"14:00:00","hora_fin":"18:00:00"}]}'
-                      >
-                        <td data-label="Especialista">
-                          <span class="cell-person"
-                            ><span
-                              class="avatar avatar--sm avatar--tone-5"
-                              title="Dr. Roberto Martínez"
-                              role="img"
-                              aria-label="Dr. Roberto Martínez"
-                              ><span aria-hidden="true">RM</span></span
-                            ><span>Dr. Roberto Martínez</span></span
-                          >
-                        </td>
-                        <td data-label="Especialidad">Odontología General</td>
-                        <td data-label="Registro">RM-1001</td>
-                        <td data-label="Celular">3009990003</td>
-                        <td data-label="Horario">
-                          Lunes 08:00–12:00 y 14:00–18:00 · Martes 08:00–12:00 y 14:00–18:00 · Miércoles 08:00–12:00 y 14:00–18:00 · Jueves
-                          08:00–12:00 y 14:00–18:00 · Viernes 08:00–12:00 y 14:00–18:00
-                        </td>
-                        <td data-label="Estado">
-                          <span class="badge badge--success badge--sm" data-estado="ACTIVO"
-                            ><span class="badge__dot" aria-hidden="true"></span>Activo</span
-                          >
-                        </td>
-                        <td class="is-right data-table__actions">
-                          <div class="data-table__action-group">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Horarios: Dr. Roberto Martínez"
-                              title="Horarios: Dr. Roberto Martínez" data-dialog-open="dlg-horarios-1">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-clock"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Editar: Dr. Roberto Martínez"
-                              title="Editar: Dr. Roberto Martínez" data-dialog-open="dlg-especialista-editar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-edit"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--danger btn--sm btn--icon-only"
-                              aria-label="Inactivar: Dr. Roberto Martínez"
-                              title="Inactivar: Dr. Roberto Martínez" data-dialog-open="dlg-inactivar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-x"></use>
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr
-                        data-key="2"
-                        data-filtro="ACTIVO"
-                        data-buscar="dra. sofia lopez ortodoncia rm-1002"
-                        data-registro='{"id_especialista":2,"id_personal":4,"especialidad":"Ortodoncia","registro_medico":"RM-1002","nombre":"Dra. Sofía López","nombres":"Dra. Sofía","apellidos":"López","telefono":"3009990004","estado":"ACTIVO","horarios":[{"id_horario":3,"id_especialista":2,"dia_semana":"Martes","hora_inicio":"08:00:00","hora_fin":"14:00:00"},{"id_horario":13,"id_especialista":2,"dia_semana":"Jueves","hora_inicio":"08:00:00","hora_fin":"14:00:00"},{"id_horario":14,"id_especialista":2,"dia_semana":"Sábado","hora_inicio":"08:00:00","hora_fin":"12:00:00"}]}'
-                      >
-                        <td data-label="Especialista">
-                          <span class="cell-person"
-                            ><span
-                              class="avatar avatar--sm avatar--tone-3"
-                              title="Dra. Sofía López"
-                              role="img"
-                              aria-label="Dra. Sofía López"
-                              ><span aria-hidden="true">SL</span></span
-                            ><span>Dra. Sofía López</span></span
-                          >
-                        </td>
-                        <td data-label="Especialidad">Ortodoncia</td>
-                        <td data-label="Registro">RM-1002</td>
-                        <td data-label="Celular">3009990004</td>
-                        <td data-label="Horario">Martes 08:00–14:00 · Jueves 08:00–14:00 · Sábado 08:00–12:00</td>
-                        <td data-label="Estado">
-                          <span class="badge badge--success badge--sm" data-estado="ACTIVO"
-                            ><span class="badge__dot" aria-hidden="true"></span>Activo</span
-                          >
-                        </td>
-                        <td class="is-right data-table__actions">
-                          <div class="data-table__action-group">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Horarios: Dra. Sofía López"
-                              title="Horarios: Dra. Sofía López" data-dialog-open="dlg-horarios-2">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-clock"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Editar: Dra. Sofía López"
-                              title="Editar: Dra. Sofía López" data-dialog-open="dlg-especialista-editar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-edit"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--danger btn--sm btn--icon-only"
-                              aria-label="Inactivar: Dra. Sofía López"
-                              title="Inactivar: Dra. Sofía López" data-dialog-open="dlg-inactivar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-x"></use>
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
+                      <template data-fila>
+                        <tr
+                          data-key=""
+                          data-filtro="ACTIVO"
+                          data-buscar=""
+                          data-registro=""
+                        >
+                          <td data-label="Especialista">
+                            <span class="cell-person"
+                              ><span
+                                class="avatar avatar--sm avatar--tone-3"
+                                title=""
+                                role="img"
+                                aria-label=""
+                                ><span aria-hidden="true">—</span></span
+                              ><span>—</span></span
+                            >
+                          </td>
+                          <td data-label="Especialidad">—</td>
+                          <td data-label="Registro">—</td>
+                          <td data-label="Celular">—</td>
+                          <td data-label="Horario">—</td>
+                          <td data-label="Estado">
+                            <span class="badge badge--success badge--sm" data-estado="ACTIVO"
+                              ><span class="badge__dot" aria-hidden="true"></span>Activo</span
+                            >
+                          </td>
+                          <td class="is-right data-table__actions">
+                            <div class="data-table__action-group">
+                              <button
+                                type="button"
+                                class="btn btn--ghost btn--sm btn--icon-only"
+                                aria-label="Horarios"
+                                title="Horarios" data-dialog-open="dlg-horarios-3">
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="icon"
+                                  focusable="false"
+                                  aria-hidden="true"
+                                >
+                                  <use href="#icon-clock"></use>
+                                </svg></button
+                              ><button
+                                type="button"
+                                class="btn btn--ghost btn--sm btn--icon-only"
+                                aria-label="Editar"
+                                title="Editar" data-dialog-open="dlg-especialista-editar">
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="icon"
+                                  focusable="false"
+                                  aria-hidden="true"
+                                >
+                                  <use href="#icon-edit"></use>
+                                </svg></button
+                              ><button
+                                type="button"
+                                class="btn btn--danger btn--sm btn--icon-only"
+                                aria-label="Inactivar"
+                                title="Inactivar" data-dialog-open="dlg-inactivar">
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="icon"
+                                  focusable="false"
+                                  aria-hidden="true"
+                                >
+                                  <use href="#icon-x"></use>
+                                </svg>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
                       <tr class="data-table__sin-resultados">
                         <td colspan="7" class="data-table__empty">No hay registros que coincidan con la búsqueda o el filtro.</td>
                       </tr>
@@ -1548,27 +1267,6 @@
                 ><span class="btn__label">Quitar</span>
               </button>
             </li>
-            <li class="item-list__item" data-key="15">
-              <span class="item-list__main"
-                ><span class="item-list__title">Viernes</span><span class="item-list__meta">10:00 – 16:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="15">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
           </ul>
           <div class="form-grid">
             <div class="field">
@@ -1625,501 +1323,6 @@
         </div>
         <div class="modal-form__footer">
           <button type="button" class="btn btn--outline" data-dialog-close="dlg-horarios-3">
-            <span class="btn__label">Cerrar</span></button
-          ><button type="submit" class="btn btn--primary">
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="icon"
-              focusable="false"
-              aria-hidden="true"
-            >
-              <use href="#icon-check"></use></svg
-            ><span class="btn__label">Agregar horario</span>
-          </button>
-        </div>
-      </form>
-    </dialog>
-    <dialog class="dialog modal-form modal-form--md" aria-labelledby="mf-title-29" aria-describedby="mf-desc-30" id="dlg-horarios-1">
-      <div class="modal-form__header">
-        <div>
-          <h2 id="mf-title-29" class="modal-form__title">Horario de Dr. Roberto Martínez</h2>
-          <p id="mf-desc-30" class="modal-form__description">
-            Las citas solo se pueden agendar dentro de estos rangos (RN-02). Las horas van en franjas de 30 minutos.
-          </p>
-        </div>
-        <button
-          type="button"
-          class="btn btn--ghost btn--icon-only"
-          aria-label="Cerrar"
-          title="Cerrar" data-dialog-close="dlg-horarios-1">
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="icon"
-            focusable="false"
-            aria-hidden="true"
-          >
-            <use href="#icon-x"></use>
-          </svg>
-        </button>
-      </div>
-      <form class="modal-form__form" data-form="horario" data-toast="toast-horario">
-        <div class="modal-form__body">
-          <div class="modal-form__error" role="alert"></div>
-          <ul class="item-list" role="list" aria-label="Horarios de Dr. Roberto Martínez">
-            <li class="item-list__item" data-key="1">
-              <span class="item-list__main"
-                ><span class="item-list__title">Lunes</span><span class="item-list__meta">08:00 – 12:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="1">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="2">
-              <span class="item-list__main"
-                ><span class="item-list__title">Lunes</span><span class="item-list__meta">14:00 – 18:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="2">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="5">
-              <span class="item-list__main"
-                ><span class="item-list__title">Martes</span><span class="item-list__meta">08:00 – 12:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="5">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="6">
-              <span class="item-list__main"
-                ><span class="item-list__title">Martes</span><span class="item-list__meta">14:00 – 18:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="6">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="7">
-              <span class="item-list__main"
-                ><span class="item-list__title">Miércoles</span><span class="item-list__meta">08:00 – 12:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="7">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="8">
-              <span class="item-list__main"
-                ><span class="item-list__title">Miércoles</span><span class="item-list__meta">14:00 – 18:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="8">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="9">
-              <span class="item-list__main"
-                ><span class="item-list__title">Jueves</span><span class="item-list__meta">08:00 – 12:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="9">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="10">
-              <span class="item-list__main"
-                ><span class="item-list__title">Jueves</span><span class="item-list__meta">14:00 – 18:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="10">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="11">
-              <span class="item-list__main"
-                ><span class="item-list__title">Viernes</span><span class="item-list__meta">08:00 – 12:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="11">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="12">
-              <span class="item-list__main"
-                ><span class="item-list__title">Viernes</span><span class="item-list__meta">14:00 – 18:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="12">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-          </ul>
-          <div class="form-grid">
-            <div class="field">
-              <label class="label" for="field-31"
-                >Día<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label
-              ><span class="select-wrap"
-                ><select id="field-31" name="dia_semana" class="select" required="" aria-describedby="field-31-error">
-                  <option value="" disabled="" selected="">Seleccione…</option>
-                  <option value="Lunes">Lunes</option>
-                  <option value="Martes">Martes</option>
-                  <option value="Miércoles">Miércoles</option>
-                  <option value="Jueves">Jueves</option>
-                  <option value="Viernes">Viernes</option>
-                  <option value="Sábado">Sábado</option>
-                  <option value="Domingo">Domingo</option></select
-                ><svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon select-wrap__chevron"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-chevron-down"></use></svg
-              ></span>
-              <p id="field-31-error" class="field__error" aria-live="polite"></p>
-            </div>
-            <div class="field">
-              <label class="label" for="field-32"
-                >Desde<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label
-              ><input
-                id="field-32"
-                name="hora_inicio"
-                type="time"
-                class="input"
-                required=""
-                aria-describedby="field-32-error"
-                step="1800"
-              />
-              <p id="field-32-error" class="field__error" aria-live="polite"></p>
-            </div>
-            <div class="field">
-              <label class="label" for="field-33"
-                >Hasta<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label
-              ><input id="field-33" name="hora_fin" type="time" class="input" required="" aria-describedby="field-33-error" step="1800" />
-              <p id="field-33-error" class="field__error" aria-live="polite"></p>
-            </div>
-          </div>
-        </div>
-        <div class="modal-form__footer">
-          <button type="button" class="btn btn--outline" data-dialog-close="dlg-horarios-1">
-            <span class="btn__label">Cerrar</span></button
-          ><button type="submit" class="btn btn--primary">
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="icon"
-              focusable="false"
-              aria-hidden="true"
-            >
-              <use href="#icon-check"></use></svg
-            ><span class="btn__label">Agregar horario</span>
-          </button>
-        </div>
-      </form>
-    </dialog>
-    <dialog class="dialog modal-form modal-form--md" aria-labelledby="mf-title-34" aria-describedby="mf-desc-35" id="dlg-horarios-2">
-      <div class="modal-form__header">
-        <div>
-          <h2 id="mf-title-34" class="modal-form__title">Horario de Dra. Sofía López</h2>
-          <p id="mf-desc-35" class="modal-form__description">
-            Las citas solo se pueden agendar dentro de estos rangos (RN-02). Las horas van en franjas de 30 minutos.
-          </p>
-        </div>
-        <button
-          type="button"
-          class="btn btn--ghost btn--icon-only"
-          aria-label="Cerrar"
-          title="Cerrar" data-dialog-close="dlg-horarios-2">
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="icon"
-            focusable="false"
-            aria-hidden="true"
-          >
-            <use href="#icon-x"></use>
-          </svg>
-        </button>
-      </div>
-      <form class="modal-form__form" data-form="horario" data-toast="toast-horario">
-        <div class="modal-form__body">
-          <div class="modal-form__error" role="alert"></div>
-          <ul class="item-list" role="list" aria-label="Horarios de Dra. Sofía López">
-            <li class="item-list__item" data-key="3">
-              <span class="item-list__main"
-                ><span class="item-list__title">Martes</span><span class="item-list__meta">08:00 – 14:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="3">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="13">
-              <span class="item-list__main"
-                ><span class="item-list__title">Jueves</span><span class="item-list__meta">08:00 – 14:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="13">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-            <li class="item-list__item" data-key="14">
-              <span class="item-list__main"
-                ><span class="item-list__title">Sábado</span><span class="item-list__meta">08:00 – 12:00</span></span
-              ><button type="button" class="btn btn--ghost btn--sm" data-action="quitar-horario" data-id="14">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-trash"></use></svg
-                ><span class="btn__label">Quitar</span>
-              </button>
-            </li>
-          </ul>
-          <div class="form-grid">
-            <div class="field">
-              <label class="label" for="field-36"
-                >Día<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label
-              ><span class="select-wrap"
-                ><select id="field-36" name="dia_semana" class="select" required="" aria-describedby="field-36-error">
-                  <option value="" disabled="" selected="">Seleccione…</option>
-                  <option value="Lunes">Lunes</option>
-                  <option value="Martes">Martes</option>
-                  <option value="Miércoles">Miércoles</option>
-                  <option value="Jueves">Jueves</option>
-                  <option value="Viernes">Viernes</option>
-                  <option value="Sábado">Sábado</option>
-                  <option value="Domingo">Domingo</option></select
-                ><svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="icon select-wrap__chevron"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <use href="#icon-chevron-down"></use></svg
-              ></span>
-              <p id="field-36-error" class="field__error" aria-live="polite"></p>
-            </div>
-            <div class="field">
-              <label class="label" for="field-37"
-                >Desde<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label
-              ><input
-                id="field-37"
-                name="hora_inicio"
-                type="time"
-                class="input"
-                required=""
-                aria-describedby="field-37-error"
-                step="1800"
-              />
-              <p id="field-37-error" class="field__error" aria-live="polite"></p>
-            </div>
-            <div class="field">
-              <label class="label" for="field-38"
-                >Hasta<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label
-              ><input id="field-38" name="hora_fin" type="time" class="input" required="" aria-describedby="field-38-error" step="1800" />
-              <p id="field-38-error" class="field__error" aria-live="polite"></p>
-            </div>
-          </div>
-        </div>
-        <div class="modal-form__footer">
-          <button type="button" class="btn btn--outline" data-dialog-close="dlg-horarios-2">
             <span class="btn__label">Cerrar</span></button
           ><button type="submit" class="btn btn--primary">
             <svg

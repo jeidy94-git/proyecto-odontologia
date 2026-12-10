@@ -172,6 +172,17 @@
   display: grid;
 }
 
+/* Bloques de estado (cargando · vacío · error) de la página pública: ocupan toda la fila */
+.organism-featured__grid > .landing-estado {
+  grid-column: 1 / -1;
+}
+
+.landing-estado td {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted, inherit);
+}
+
 /* ==========================================================================
    CONTENEDOR 3 · Especialidades
    ========================================================================== */

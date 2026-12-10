@@ -511,102 +511,6 @@
                   <button type="button" class="popover__action" data-action="leer-notificaciones">Marcar todas como leídas</button>
                 </div>
                 <ul class="notif-list" role="list">
-                  <li>
-                    <button type="button" class="notif-item notif-item--warning is-unread" data-action="leer-notificacion">
-                      <span class="notif-item__icon" aria-hidden="true"
-                        ><svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon"
-                          focusable="false"
-                          aria-hidden="true"
-                        >
-                          <use href="#icon-alert-triangle"></use></svg></span
-                      ><span class="notif-item__body"
-                        ><span class="notif-item__title">Cita cancelada<span class="u-visually-hidden"> (sin leer)</span></span
-                        ><span class="notif-item__message">Carolina Villa canceló su cita de ortodoncia.</span
-                        ><span class="notif-item__time">hace 24 minutos</span></span
-                      >
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="notif-item notif-item--info is-unread" data-action="leer-notificacion">
-                      <span class="notif-item__icon" aria-hidden="true"
-                        ><svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon"
-                          focusable="false"
-                          aria-hidden="true"
-                        >
-                          <use href="#icon-info"></use></svg></span
-                      ><span class="notif-item__body"
-                        ><span class="notif-item__title">Solicitud de cita<span class="u-visually-hidden"> (sin leer)</span></span
-                        ><span class="notif-item__message">Mateo Londoño solicitó una cita (pendiente de confirmación).</span
-                        ><span class="notif-item__time">hace 2 horas</span></span
-                      >
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="notif-item notif-item--success is-unread" data-action="leer-notificacion">
-                      <span class="notif-item__icon" aria-hidden="true"
-                        ><svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon"
-                          focusable="false"
-                          aria-hidden="true"
-                        >
-                          <use href="#icon-check-circle"></use></svg></span
-                      ><span class="notif-item__body"
-                        ><span class="notif-item__title">Pago registrado<span class="u-visually-hidden"> (sin leer)</span></span
-                        ><span class="notif-item__message">Abono de $ 150.000 a la venta #5.</span
-                        ><span class="notif-item__time">hace 5 horas</span></span
-                      >
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="notif-item notif-item--info" data-action="leer-notificacion">
-                      <span class="notif-item__icon" aria-hidden="true"
-                        ><svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon"
-                          focusable="false"
-                          aria-hidden="true"
-                        >
-                          <use href="#icon-info"></use></svg></span
-                      ><span class="notif-item__body"
-                        ><span class="notif-item__title">Novedad operativa</span
-                        ><span class="notif-item__message">Falla técnica en lámpara de fotocurado (Consultorio 1).</span
-                        ><span class="notif-item__time">ayer</span></span
-                      >
-                    </button>
-                  </li>
                 </ul>
               </div>
             </div>
@@ -803,426 +707,92 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        data-key="1"
-                        data-filtro="ACTIVO"
-                        data-buscar="serv-001 valoracion general consulta inicial y diagnostico"
-                        data-registro='{"id_servicio":1,"codigo_servicio":"SERV-001","nombre_servicio":"Valoración General","descripcion":"Consulta inicial y diagnóstico","precio_base":50000,"estado":"ACTIVO"}'
-                      >
-                        <td data-label="Código">SERV-001</td>
-                        <td data-label="Tratamiento">Valoración General</td>
-                        <td data-label="Descripción">Consulta inicial y diagnóstico</td>
-                        <td class="is-right" data-label="Precio base">$&nbsp;50.000</td>
-                        <td data-label="Estado">
-                          <span class="badge badge--success badge--sm" data-estado="ACTIVO"
-                            ><span class="badge__dot" aria-hidden="true"></span>Activo</span
-                          >
-                        </td>
-                        <td class="is-right data-table__actions">
-                          <div class="data-table__action-group">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Editar: Valoración General"
-                              title="Editar: Valoración General" data-dialog-open="dlg-servicio" data-dialog-mode="editar" data-dialog-toast="toast-actualizado">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-edit"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Inactivar: Valoración General"
-                              title="Inactivar: Valoración General"
-                              data-action="inactivar"
-                              data-id="1"
+                      <template data-fila>
+                        <tr
+                          data-key=""
+                          data-filtro="ACTIVO"
+                          data-buscar=""
+                          data-registro=""
+                        >
+                          <td data-label="Código">—</td>
+                          <td data-label="Tratamiento">—</td>
+                          <td data-label="Descripción">—</td>
+                          <td class="is-right" data-label="Precio base">—</td>
+                          <td data-label="Estado">
+                            <span class="badge badge--success badge--sm" data-estado="ACTIVO"
+                              ><span class="badge__dot" aria-hidden="true"></span>Activo</span
                             >
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
+                          </td>
+                          <td class="is-right data-table__actions">
+                            <div class="data-table__action-group">
+                              <button
+                                type="button"
+                                class="btn btn--ghost btn--sm btn--icon-only"
+                                aria-label="Editar"
+                                title="Editar" data-dialog-open="dlg-servicio" data-dialog-mode="editar" data-dialog-toast="toast-actualizado">
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="icon"
+                                  focusable="false"
+                                  aria-hidden="true"
+                                >
+                                  <use href="#icon-edit"></use>
+                                </svg></button
+                              ><button
+                                type="button"
+                                class="btn btn--ghost btn--sm btn--icon-only"
+                                aria-label="Inactivar"
+                                title="Inactivar"
+                                data-action="inactivar"
+                                data-id=""
                               >
-                                <use href="#icon-eye-off"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--danger btn--sm btn--icon-only"
-                              aria-label="Eliminar: Valoración General"
-                              title="Eliminar: Valoración General" data-dialog-open="dlg-eliminar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-trash"></use>
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr
-                        data-key="2"
-                        data-filtro="ACTIVO"
-                        data-buscar="serv-002 limpieza dental profunda profilaxis y detartraje"
-                        data-registro='{"id_servicio":2,"codigo_servicio":"SERV-002","nombre_servicio":"Limpieza Dental Profunda","descripcion":"Profilaxis y detartraje","precio_base":120000,"estado":"ACTIVO"}'
-                      >
-                        <td data-label="Código">SERV-002</td>
-                        <td data-label="Tratamiento">Limpieza Dental Profunda</td>
-                        <td data-label="Descripción">Profilaxis y detartraje</td>
-                        <td class="is-right" data-label="Precio base">$&nbsp;120.000</td>
-                        <td data-label="Estado">
-                          <span class="badge badge--success badge--sm" data-estado="ACTIVO"
-                            ><span class="badge__dot" aria-hidden="true"></span>Activo</span
-                          >
-                        </td>
-                        <td class="is-right data-table__actions">
-                          <div class="data-table__action-group">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Editar: Limpieza Dental Profunda"
-                              title="Editar: Limpieza Dental Profunda" data-dialog-open="dlg-servicio" data-dialog-mode="editar" data-dialog-toast="toast-actualizado">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-edit"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Inactivar: Limpieza Dental Profunda"
-                              title="Inactivar: Limpieza Dental Profunda"
-                              data-action="inactivar"
-                              data-id="2"
-                            >
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-eye-off"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--danger btn--sm btn--icon-only"
-                              aria-label="Eliminar: Limpieza Dental Profunda"
-                              title="Eliminar: Limpieza Dental Profunda" data-dialog-open="dlg-eliminar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-trash"></use>
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr
-                        data-key="3"
-                        data-filtro="ACTIVO"
-                        data-buscar="serv-003 calza / resina estetica obturacion en resina fotocurable"
-                        data-registro='{"id_servicio":3,"codigo_servicio":"SERV-003","nombre_servicio":"Calza / Resina Estética","descripcion":"Obturación en resina fotocurable","precio_base":90000,"estado":"ACTIVO"}'
-                      >
-                        <td data-label="Código">SERV-003</td>
-                        <td data-label="Tratamiento">Calza / Resina Estética</td>
-                        <td data-label="Descripción">Obturación en resina fotocurable</td>
-                        <td class="is-right" data-label="Precio base">$&nbsp;90.000</td>
-                        <td data-label="Estado">
-                          <span class="badge badge--success badge--sm" data-estado="ACTIVO"
-                            ><span class="badge__dot" aria-hidden="true"></span>Activo</span
-                          >
-                        </td>
-                        <td class="is-right data-table__actions">
-                          <div class="data-table__action-group">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Editar: Calza / Resina Estética"
-                              title="Editar: Calza / Resina Estética" data-dialog-open="dlg-servicio" data-dialog-mode="editar" data-dialog-toast="toast-actualizado">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-edit"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Inactivar: Calza / Resina Estética"
-                              title="Inactivar: Calza / Resina Estética"
-                              data-action="inactivar"
-                              data-id="3"
-                            >
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-eye-off"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--danger btn--sm btn--icon-only"
-                              aria-label="Eliminar: Calza / Resina Estética"
-                              title="Eliminar: Calza / Resina Estética" data-dialog-open="dlg-eliminar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-trash"></use>
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr
-                        data-key="4"
-                        data-filtro="ACTIVO"
-                        data-buscar="serv-004 tratamiento de conducto endodoncia unirradicular"
-                        data-registro='{"id_servicio":4,"codigo_servicio":"SERV-004","nombre_servicio":"Tratamiento de Conducto","descripcion":"Endodoncia unirradicular","precio_base":350000,"estado":"ACTIVO"}'
-                      >
-                        <td data-label="Código">SERV-004</td>
-                        <td data-label="Tratamiento">Tratamiento de Conducto</td>
-                        <td data-label="Descripción">Endodoncia unirradicular</td>
-                        <td class="is-right" data-label="Precio base">$&nbsp;350.000</td>
-                        <td data-label="Estado">
-                          <span class="badge badge--success badge--sm" data-estado="ACTIVO"
-                            ><span class="badge__dot" aria-hidden="true"></span>Activo</span
-                          >
-                        </td>
-                        <td class="is-right data-table__actions">
-                          <div class="data-table__action-group">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Editar: Tratamiento de Conducto"
-                              title="Editar: Tratamiento de Conducto" data-dialog-open="dlg-servicio" data-dialog-mode="editar" data-dialog-toast="toast-actualizado">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-edit"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Inactivar: Tratamiento de Conducto"
-                              title="Inactivar: Tratamiento de Conducto"
-                              data-action="inactivar"
-                              data-id="4"
-                            >
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-eye-off"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--danger btn--sm btn--icon-only"
-                              aria-label="Eliminar: Tratamiento de Conducto"
-                              title="Eliminar: Tratamiento de Conducto" data-dialog-open="dlg-eliminar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-trash"></use>
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr
-                        data-key="5"
-                        data-filtro="ACTIVO"
-                        data-buscar="serv-005 diseno de sonrisa carillas esteticas"
-                        data-registro='{"id_servicio":5,"codigo_servicio":"SERV-005","nombre_servicio":"Diseño de Sonrisa","descripcion":"Carillas estéticas","precio_base":1500000,"estado":"ACTIVO"}'
-                      >
-                        <td data-label="Código">SERV-005</td>
-                        <td data-label="Tratamiento">Diseño de Sonrisa</td>
-                        <td data-label="Descripción">Carillas estéticas</td>
-                        <td class="is-right" data-label="Precio base">$&nbsp;1.500.000</td>
-                        <td data-label="Estado">
-                          <span class="badge badge--success badge--sm" data-estado="ACTIVO"
-                            ><span class="badge__dot" aria-hidden="true"></span>Activo</span
-                          >
-                        </td>
-                        <td class="is-right data-table__actions">
-                          <div class="data-table__action-group">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Editar: Diseño de Sonrisa"
-                              title="Editar: Diseño de Sonrisa" data-dialog-open="dlg-servicio" data-dialog-mode="editar" data-dialog-toast="toast-actualizado">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-edit"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--ghost btn--sm btn--icon-only"
-                              aria-label="Inactivar: Diseño de Sonrisa"
-                              title="Inactivar: Diseño de Sonrisa"
-                              data-action="inactivar"
-                              data-id="5"
-                            >
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-eye-off"></use>
-                              </svg></button
-                            ><button
-                              type="button"
-                              class="btn btn--danger btn--sm btn--icon-only"
-                              aria-label="Eliminar: Diseño de Sonrisa"
-                              title="Eliminar: Diseño de Sonrisa" data-dialog-open="dlg-eliminar">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="icon"
-                                focusable="false"
-                                aria-hidden="true"
-                              >
-                                <use href="#icon-trash"></use>
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="icon"
+                                  focusable="false"
+                                  aria-hidden="true"
+                                >
+                                  <use href="#icon-eye-off"></use>
+                                </svg></button
+                              ><button
+                                type="button"
+                                class="btn btn--danger btn--sm btn--icon-only"
+                                aria-label="Eliminar"
+                                title="Eliminar" data-dialog-open="dlg-eliminar">
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="icon"
+                                  focusable="false"
+                                  aria-hidden="true"
+                                >
+                                  <use href="#icon-trash"></use>
+                                </svg>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
                       <tr class="data-table__sin-resultados">
                         <td colspan="6" class="data-table__empty">No hay registros que coincidan con la búsqueda o el filtro.</td>
                       </tr>

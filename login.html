@@ -292,16 +292,16 @@
                 <button type="button" role="tab" class="tabs__tab is-active" id="tab-rol-admin" aria-controls="rol-admin" aria-selected="true" data-tab="rol-admin">Administrador</button><button type="button" role="tab" class="tabs__tab" id="tab-rol-asistente" aria-controls="rol-asistente" aria-selected="false" data-tab="rol-asistente">Asistente</button><button type="button" role="tab" class="tabs__tab" id="tab-rol-doctor" aria-controls="rol-doctor" aria-selected="false" data-tab="rol-doctor">Odontólogo</button><button type="button" role="tab" class="tabs__tab" id="tab-rol-paciente" aria-controls="rol-paciente" aria-selected="false" data-tab="rol-paciente">Paciente</button>
               </div>
               <div class="tabs__panel is-active" id="rol-admin" role="tabpanel" aria-labelledby="tab-rol-admin" data-tab-panel="rol-admin">
-                <!-- Sin backend: el formulario navega al inicio del rol (los campos no tienen name, no viajan en la URL). -->
+                <!-- js/modulos/login.js intercepta el envío: POST /api/auth/login y redirige al inicio del rol que devuelve el backend. -->
                 <form class="auth-form" action="pages/admin/dashboard.html" method="get">
                   <p class="auth-form__hint">Citas, pacientes, especialistas, tratamientos, pagos y reportes.</p>
                   <div class="field">
                     <label class="label" for="email-admin">Correo electrónico<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
-                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-mail"></use></svg><input id="email-admin" type="email" class="input" value="admin@dentalcare.com" required autocomplete="username" /></span>
+                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-mail"></use></svg><input id="email-admin" type="email" class="input" required autocomplete="username" /></span>
                   </div>
                   <div class="field">
                     <label class="label" for="pwd-admin">Contraseña<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
-                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-lock"></use></svg><input id="pwd-admin" type="password" class="input" value="Admin2026*" required autocomplete="current-password" /></span>
+                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-lock"></use></svg><input id="pwd-admin" type="password" class="input" required autocomplete="current-password" /></span>
                   </div>
                   <div class="auth-form__row">
                     <span></span><a href="#recuperar" class="link link--sm" data-tab="vista-recuperar">¿Olvidaste tu contraseña?</a>
@@ -310,16 +310,16 @@
                 </form>
               </div>
               <div class="tabs__panel" id="rol-asistente" role="tabpanel" aria-labelledby="tab-rol-asistente" data-tab-panel="rol-asistente">
-                <!-- Sin backend: el formulario navega al inicio del rol (los campos no tienen name, no viajan en la URL). -->
+                <!-- js/modulos/login.js intercepta el envío: POST /api/auth/login y redirige al inicio del rol que devuelve el backend. -->
                 <form class="auth-form" action="pages/asistente/inicio.html" method="get">
                   <p class="auth-form__hint">Recepción: agenda del día, pacientes, caja y novedades.</p>
                   <div class="field">
                     <label class="label" for="email-asistente">Correo electrónico<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
-                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-mail"></use></svg><input id="email-asistente" type="email" class="input" value="recepcion@dentalcare.com" required autocomplete="username" /></span>
+                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-mail"></use></svg><input id="email-asistente" type="email" class="input" required autocomplete="username" /></span>
                   </div>
                   <div class="field">
                     <label class="label" for="pwd-asistente">Contraseña<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
-                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-lock"></use></svg><input id="pwd-asistente" type="password" class="input" value="Recep2026*" required autocomplete="current-password" /></span>
+                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-lock"></use></svg><input id="pwd-asistente" type="password" class="input" required autocomplete="current-password" /></span>
                   </div>
                   <div class="auth-form__row">
                     <span></span><a href="#recuperar" class="link link--sm" data-tab="vista-recuperar">¿Olvidaste tu contraseña?</a>
@@ -328,16 +328,16 @@
                 </form>
               </div>
               <div class="tabs__panel" id="rol-doctor" role="tabpanel" aria-labelledby="tab-rol-doctor" data-tab-panel="rol-doctor">
-                <!-- Sin backend: el formulario navega al inicio del rol (los campos no tienen name, no viajan en la URL). -->
+                <!-- js/modulos/login.js intercepta el envío: POST /api/auth/login y redirige al inicio del rol que devuelve el backend. -->
                 <form class="auth-form" action="pages/doctor/dashboard.html" method="get">
                   <p class="auth-form__hint">Agenda clínica, pacientes, historia clínica y odontograma.</p>
                   <div class="field">
                     <label class="label" for="email-doctor">Correo electrónico<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
-                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-mail"></use></svg><input id="email-doctor" type="email" class="input" value="dr.roberto@dentalcare.com" required autocomplete="username" /></span>
+                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-mail"></use></svg><input id="email-doctor" type="email" class="input" required autocomplete="username" /></span>
                   </div>
                   <div class="field">
                     <label class="label" for="pwd-doctor">Contraseña<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
-                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-lock"></use></svg><input id="pwd-doctor" type="password" class="input" value="DocRoberto2026*" required autocomplete="current-password" /></span>
+                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-lock"></use></svg><input id="pwd-doctor" type="password" class="input" required autocomplete="current-password" /></span>
                   </div>
                   <div class="auth-form__row">
                     <span></span><a href="#recuperar" class="link link--sm" data-tab="vista-recuperar">¿Olvidaste tu contraseña?</a>
@@ -346,16 +346,16 @@
                 </form>
               </div>
               <div class="tabs__panel" id="rol-paciente" role="tabpanel" aria-labelledby="tab-rol-paciente" data-tab-panel="rol-paciente">
-                <!-- Sin backend: el formulario navega al inicio del rol (los campos no tienen name, no viajan en la URL). -->
+                <!-- js/modulos/login.js intercepta el envío: POST /api/auth/login y redirige al inicio del rol que devuelve el backend. -->
                 <form class="auth-form" action="pages/paciente/inicio.html" method="get">
                   <p class="auth-form__hint">Tus citas, tu historia clínica y tus pagos.</p>
                   <div class="field">
                     <label class="label" for="email-paciente">Correo electrónico<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
-                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-mail"></use></svg><input id="email-paciente" type="email" class="input" value="andres.galvis@gmail.com" required autocomplete="username" /></span>
+                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-mail"></use></svg><input id="email-paciente" type="email" class="input" required autocomplete="username" /></span>
                   </div>
                   <div class="field">
                     <label class="label" for="pwd-paciente">Contraseña<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
-                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-lock"></use></svg><input id="pwd-paciente" type="password" class="input" value="AndresG2026*" required autocomplete="current-password" /></span>
+                    <span class="input-wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon input-wrap__icon" focusable="false" aria-hidden="true"><use href="#icon-lock"></use></svg><input id="pwd-paciente" type="password" class="input" required autocomplete="current-password" /></span>
                   </div>
                   <div class="auth-form__row">
                     <span></span><a href="#recuperar" class="link link--sm" data-tab="vista-recuperar">¿Olvidaste tu contraseña?</a>

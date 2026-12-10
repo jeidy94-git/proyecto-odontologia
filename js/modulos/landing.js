@@ -2,7 +2,9 @@
    GET /api/tratamientos → tarjetas de "Tratamientos destacados" con los precios reales.
    GET /api/equipo       → tabla "Especialistas y disponibilidad" con los odontólogos activos.
    El formulario "Agendar cita" (solicitud web) ya lo envía navigation.js a POST /api/citas/solicitud-web.
-   Si el backend está apagado, la página se queda con el contenido de ejemplo del HTML. */
+   Las tarjetas y filas se clonan de <template data-item> / <template data-fila> del propio index.html.
+   Estados (cargando, vacío, error) maquetados en el HTML: .landing-estado[data-estado]; aquí solo se muestra uno.
+   Sin datos de ejemplo: si el backend está apagado se ve el bloque de error. */
 (() => {
   'use strict';
   const { api, ui } = window.DC;
@@ -10,12 +12,19 @@
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const TONOS = ['primary', 'info', 'warning', 'success', 'danger'];
 
+  /** Muestra el bloque de estado `cual` ('cargando' | 'vacio' | 'error' | null) dentro de `cont`. */
+  function estado(cont, cual) {
+    $$('.landing-estado', cont).forEach((el) => (el.hidden = el.dataset.estado !== cual));
+  }
+  /** Quita lo que se dibujó antes (conserva <template> y bloques de estado). */
+  const limpiar = (cont) => [...cont.children].forEach((el) => el.tagName !== 'TEMPLATE' && !el.classList.contains('landing-estado') && el.remove());
+
   function tratamientos(lista) {
     const grid = $('#destacados .organism-featured__grid');
-    const plantilla = grid && $('li', grid);
-    if (!plantilla || !lista.length) return;
-    const molde = plantilla.cloneNode(true);
-    grid.replaceChildren();
+    const molde = grid && $(':scope > template[data-item]', grid)?.content.firstElementChild;
+    if (!molde) return;
+    limpiar(grid);
+    estado(grid, lista.length ? null : 'vacio');
     lista.forEach((s, i) => {
       const li = molde.cloneNode(true);
       const badge = $('.molecule-treatment-card__top .atom-badge', li);
@@ -71,14 +80,14 @@
 
   function equipo(lista) {
     const tabla = $('.molecule-data-table__table');
-    const plantilla = tabla && $('tbody tr', tabla);
-    if (!plantilla || !lista.length) return;
-    const molde = plantilla.cloneNode(true);
+    const molde = tabla && $('tbody > template[data-fila]', tabla)?.content.firstElementChild;
+    if (!molde) return;
     const ths = $$('thead th', tabla);
     if (ths[2]) ths[2].textContent = 'Días de atención';
     if (ths[3]) ths[3].textContent = 'Próxima atención';
     const cuerpo = $('tbody', tabla);
-    cuerpo.replaceChildren();
+    limpiar(cuerpo);
+    estado(cuerpo, lista.length ? null : 'vacio');
     lista.forEach((e, i) => {
       const tr = molde.cloneNode(true);
       const avatar = $('.atom-avatar', tr);
@@ -97,8 +106,8 @@
       tds[2].replaceChildren(disponible);
       cuerpo.append(tr);
     });
-    const estado = $('.molecule-data-table__status');
-    if (estado) estado.textContent = `${lista.length} especialista${lista.length === 1 ? '' : 's'} · actualizado hoy`;
+    const resumen = $('.molecule-data-table__status');
+    if (resumen) resumen.textContent = `${lista.length} especialista${lista.length === 1 ? '' : 's'} · actualizado hoy`;
   }
 
   // Las piezas que se clonan están en partials/landing.html
@@ -107,5 +116,13 @@
       tratamientos(servicios.filter((s) => s.estado === 'ACTIVO'));
       equipo(odontologos.filter((e) => e.horarios.length)); // sin horario no se le puede pedir cita
     })
-    .catch((err) => console.warn('Landing sin datos del backend:', err.message));
+    .catch(() => {
+      // Backend apagado o error: bloques de error maquetados en index.html (nada de contenido de ejemplo)
+      const grid = $('#destacados .organism-featured__grid');
+      const cuerpo = $('.molecule-data-table__table tbody');
+      if (grid) estado(grid, 'error');
+      if (cuerpo) estado(cuerpo, 'error');
+      const status = $('.molecule-data-table__status');
+      if (status) status.textContent = 'Sin conexión con el consultorio';
+    });
 })();

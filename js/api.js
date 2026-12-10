@@ -80,9 +80,9 @@
    * @param {string} metodo GET | POST | PUT | PATCH | DELETE
    * @param {string} ruta   '/pacientes', '/citas/5/estado'… (relativa a API_URL)
    * @param {object} [cuerpo]
-   * @param {{ publica?: boolean, query?: object }} [opciones]
+   * @param {{ publica?: boolean, query?: object, completo?: boolean }} [opciones]  completo: devuelve el cuerpo entero (con `message`)
    */
-  async function request(metodo, ruta, cuerpo, { publica = false, query } = {}) {
+  async function request(metodo, ruta, cuerpo, { publica = false, query, completo = false } = {}) {
     let url = API_URL + ruta;
     if (query) {
       const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== ''));
@@ -117,13 +117,30 @@
       }
       throw new ApiError(respuesta.status, mensaje, { fields: json?.fields ?? null, code: json?.code ?? null });
     }
+    if (completo) return json;
     return json && typeof json === 'object' && 'success' in json && 'data' in json ? json.data : json;
+  }
+
+  /**
+   * Texto de un archivo fijo del propio frontend (partials/<nombre>.html, con los <template> de
+   * los componentes). Es el único otro `fetch` del cliente: no va al backend ni lleva token.
+   */
+  async function parcial(url) {
+    let r;
+    try {
+      r = await fetch(url);
+    } catch {
+      throw new ApiError(0, `No se pudo cargar ${url}.`, { code: 'NETWORK' });
+    }
+    if (!r.ok) throw new ApiError(r.status, `No se pudo cargar ${url} (${r.status}).`);
+    return r.text();
   }
 
   const api = {
     URL: API_URL,
     ApiError,
     request,
+    parcial,
     get: (ruta, query, opciones) => request('GET', ruta, undefined, { ...opciones, query }),
     post: (ruta, cuerpo, opciones) => request('POST', ruta, cuerpo ?? {}, opciones),
     put: (ruta, cuerpo) => request('PUT', ruta, cuerpo ?? {}),

@@ -27,7 +27,7 @@
   const parciales = new Map();
 
   /**
-   * Descarga partials/<nombre>.html (archivo fijo del proyecto) y agrega sus <template> al documento.
+   * Descarga partials/<nombre>.html (archivo fijo del proyecto, vía api.parcial) y agrega sus <template> al documento.
    * DOMParser interpreta el archivo tal cual: no se arma HTML en JavaScript. Cada parcial se pide una vez.
    */
   function plantillas(...nombres) {
@@ -37,11 +37,8 @@
           const url = `${window.DC?.RAIZ ?? ''}partials/${nombre}.html`;
           parciales.set(
             nombre,
-            fetch(url)
-              .then((r) => {
-                if (!r.ok) throw new Error(`No se pudo cargar ${url} (${r.status}).`);
-                return r.text();
-              })
+            window.DC.api
+              .parcial(url)
               .then((texto) => {
                 const doc = new DOMParser().parseFromString(texto, 'text/html');
                 for (const t of doc.querySelectorAll('template[id]')) if (!document.getElementById(t.id)) document.body.append(document.importNode(t, true));
@@ -345,9 +342,10 @@
     const tbody = typeof tabla === 'string' ? $(tabla) : tabla.tBodies?.[0] ?? tabla;
     if (!tbody) return;
     if (!filasPlantilla.has(tbody)) {
-      const primera = $('tr[data-key]', tbody);
-      if (!primera) return;
-      filasPlantilla.set(tbody, primera.cloneNode(true));
+      // La fila está maquetada en <template data-fila> dentro del <tbody> (sin datos de ejemplo).
+      const molde = $(':scope > template[data-fila]', tbody)?.content.firstElementChild ?? $('tr[data-key]', tbody);
+      if (!molde) return;
+      filasPlantilla.set(tbody, molde.cloneNode(true));
     }
     const plantilla = filasPlantilla.get(tbody);
     $$('tr[data-key]', tbody).forEach((tr) => tr.remove());

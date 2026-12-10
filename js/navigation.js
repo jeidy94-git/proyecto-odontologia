@@ -24,8 +24,7 @@
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
-  // Backend Express (backend/). La URL la define js/api.js (se carga antes que este archivo).
-  const API_URL = window.DC?.api?.URL ?? 'http://localhost:3000/api';
+  // Las peticiones al backend pasan por window.DC.api (js/api.js, se carga antes que este archivo).
 
   // Mismo corte que css/06-responsive.css
   const isDesktop = window.matchMedia('(min-width: 64em)'); // ≥ 1024px
@@ -212,25 +211,17 @@
     button.setAttribute('aria-busy', 'true');
 
     try {
-      const response = await fetch(`${API_URL}/citas/solicitud-web`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(datos),
-      });
-      const body = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        const detalle = body.fields ? Object.values(body.fields).join(' ') : '';
-        setModalError(dialog, `${body.message ?? 'No se pudo agendar la cita.'} ${detalle}`.trim());
-        return;
-      }
+      // Cliente único (api.js): ruta pública, sin token. Devuelve el cuerpo con `message`.
+      const body = await window.DC.api.post('/citas/solicitud-web', datos, { publica: true, completo: true });
 
       // El aviso muestra la confirmación que devolvió el servidor
       const texto = $('#toast-cita .molecule-toast__text');
-      if (texto && body.message) texto.textContent = body.message;
+      if (texto && body?.message) texto.textContent = body.message;
       dialog.close('confirmar');
-    } catch {
-      setModalError(dialog, 'No hay conexión con el servidor. Verifica que el backend esté encendido (npm start en backend/).');
+    } catch (err) {
+      // 400: mensaje y error por campo del backend · 0: backend apagado (mensaje de api.js)
+      const detalle = err.fields ? Object.values(err.fields).join(' ') : '';
+      setModalError(dialog, `${err.message ?? 'No se pudo agendar la cita.'} ${detalle}`.trim());
     } finally {
       button.disabled = false;
       button.removeAttribute('aria-busy');
