@@ -1,0 +1,14 @@
+<!--
+  organisms/pagos.html — Piezas de la tabla de ventas (admin/pagos.html, asistente/pagos.html, paciente/mis-pagos.html).
+  pages/modulos/pagos.js las clona con content.cloneNode(true).
+-->
+
+<!-- Celda "Pago": botón para pagar en línea una venta pendiente (paciente) -->
+<template id="tpl-boton-pagar">
+  <button type="button" class="btn btn--primary btn--sm" aria-label="" data-dialog-open="dlg-pagar">Pagar en línea</button>
+</template>
+
+<!-- Celda sin dato -->
+<template id="tpl-sin-dato">
+  <span class="cell-meta">—</span>
+</template>
