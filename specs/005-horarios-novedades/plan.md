@@ -24,7 +24,7 @@ Ver `.specify/memory/constitution.md`.
 - **I. La especificación manda**: esta spec se versionó después de construir la Fase D. Las tareas marcadas en `tasks.md` reflejan lo implementado; lo pendiente queda sin marcar.
 - **II. Monolito modular con API REST por capas**: cumple (rutas, controladores, servicios y repositorios separados).
 - **III. Seguridad**: cumple (bcrypt, JWT, `.env` fuera del repositorio, permisos en el servidor).
-- **V. Frontend vanilla**: sin frameworks. Cumple: la estructura de los componentes está en `<template>` de `partials/*.html` y se clona con `content.cloneNode(true)`; `js/` no usa `innerHTML` (refactor de la rama `refactor/templates-sin-innerhtml`, PR #18).
+- **V. Frontend vanilla**: sin frameworks. Cumple: la estructura de los componentes está en `<template>` de `FRONTEND/src/{atoms,molecules,organisms}/*.html` y se clona con `content.cloneNode(true)`; `FRONTEND/src/` no usa `innerHTML` (refactor de la rama `refactor/templates-sin-innerhtml`, PR #18).
 
 ## Project Structure
 
@@ -34,8 +34,8 @@ Ver `.specify/memory/constitution.md`.
 pages/admin/especialistas.html
 pages/asistente/novedades.html
 pages/doctor/novedades.html
-js/modulos/especialistas.js
-js/modulos/novedades.js
+FRONTEND/src/pages/modulos/especialistas.js
+FRONTEND/src/pages/modulos/novedades.js
 backend/src/routes/novedades.routes.js
 backend/src/services/novedades.service.js
 backend/src/repositories/novedad.repository.js

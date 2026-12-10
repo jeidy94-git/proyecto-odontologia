@@ -1,0 +1,49 @@
+<!--
+  molecules/molecules.html — Moléculas compartidos por todas las pantallas (Atomic Design).
+  templates/ui.js descarga este archivo fijo (vía services/api.js → api.parcial) y agrega sus <template> al
+  documento; los módulos los clonan con content.cloneNode(true) (ui.clonar) y solo rellenan texto,
+  atributos y clases. JavaScript no arma HTML.
+-->
+
+<!-- ===================== Moléculas ===================== -->
+
+<!-- Mensaje de confirmación con un nombre destacado: ui.mensajeDestacado(antes, destacado, despues) -->
+<template id="tpl-mensaje-destacado">
+  <span><span data-campo="antes"></span><strong data-campo="destacado"></strong><span data-campo="despues"></span></span>
+</template>
+
+<!-- Error general de un formulario (login): el CSS lo oculta mientras está vacío -->
+<template id="tpl-error-formulario">
+  <p class="modal-form__error" role="alert"></p>
+</template>
+
+<!-- Grupo de acciones de una fila de tabla -->
+<template id="tpl-grupo-acciones">
+  <div class="data-table__action-group"></div>
+</template>
+
+<!-- Texto principal con un dato secundario debajo (celda "Responsable", etc.) -->
+<template id="tpl-texto-meta">
+  <span><span data-campo="texto"></span><span class="cell-meta" data-campo="meta"></span></span>
+</template>
+
+<!-- Aviso (detail-alert): ui.alerta(tipo, icono, titulo, texto) -->
+<template id="tpl-alerta">
+  <div class="detail-alert"><span class="detail-alert__icon" aria-hidden="true"></span><p class="detail-alert__body"><strong data-campo="titulo"></strong> <span data-campo="texto"></span></p></div>
+</template>
+
+<!-- Lista de elementos (item-list) y su fila: título, dato y columna lateral -->
+<template id="tpl-lista">
+  <ul class="item-list" role="list"></ul>
+</template>
+<template id="tpl-item-lista">
+  <li class="item-list__item"><span class="item-list__main"><span class="item-list__title" data-campo="titulo"></span><span class="item-list__meta" data-campo="meta"></span></span><span class="item-list__aside" data-campo="aside"></span></li>
+</template>
+<!-- Fila de lista con un solo mensaje ("Cargando…", "Aún no tiene abonos.") -->
+<template id="tpl-item-mensaje">
+  <li class="item-list__item"><span class="item-list__meta"></span></li>
+</template>
+<!-- Fila vacía de una lista <ul> ("No tienes notificaciones.") -->
+<template id="tpl-item-vacio">
+  <li><p class="item-list__empty"></p></li>
+</template>

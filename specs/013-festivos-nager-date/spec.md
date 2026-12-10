@@ -2,11 +2,24 @@
 
 **Feature Branch**: `013-festivos-nager-date`  
 **Created**: 2026-12-09  
-**Status**: Draft  
+**Status**: Implementada · 9 de 9 tareas en `tasks.md`  
 **Proyecto**: Sistema de Gestión del Consultorio Odontológico (Centro Odontológico (Rionegro)) · **Spec adicional de API externa** (rúbrica: «013 — festivos (Nager.Date) en agenda de citas») · **Depende de**: `008-citas`, `005-horarios-novedades`  
 **Input**: "Mostrar los días festivos de Colombia en la agenda de citas, consultándolos en la API pública Nager.Date, para que el personal y los pacientes no agenden en esos días."
 
 > Spec adicional que no viene del SRS v2.0: integra un servicio web de terceros. Sigue la estructura de `spec-template.md` de spec-kit.
+
+## Clarifications
+
+### Session 2026-12-10 (registro de decisiones)
+
+> Registro a posteriori: estas preguntas se resolvieron durante la Fase D (o, en la 013, al implementarla) y ya estaban documentadas en `plan.md` → «Desviaciones». Se consignan aquí en el formato de `/speckit.clarify`.
+
+- Q: ¿La API usa la base `/api/v1` que propone el SRS? → A: No. Se usa `/api`: la Fase D ya estaba integrada y probada con esa base (ver `plan.md`).
+- Q: ¿Las respuestas usan el sobre `{ ok, data, meta, error }`? → A: No. El recurso se devuelve en JSON directo y los errores como `{ success: false, status, message, fields, code }`; el cliente (`FRONTEND/src/services/api.js`) convierte `fields` en mensajes junto a cada campo.
+- Q: ¿Dónde se hace la llamada a Nager.Date? → A: En `FRONTEND/src/services/festivos.js` (el `fetch` solo vive en `services/`), con la URL y el país de `FRONTEND/src/config.js`.
+- Q: ¿Qué pasa con una cita que ya existía en un día que es festivo? → A: Se sigue mostrando en la agenda; lo que no se ofrece son franjas libres nuevas en ese día.
+- Q: ¿El backend también rechaza citas en festivos? → A: No en esta versión: la spec es de cliente (RF-FES-04). Si Nager.Date no responde, se puede agendar y recepción confirma la cita.
+- Q: ¿Cómo se bloquea el formulario? → A: Aviso maquetado bajo la fecha, selector de horas deshabilitado y la fecha marcada como inválida (`setCustomValidity`), así el formulario no se envía.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -99,7 +112,7 @@
 
 ## Pantallas / UI (Fase D)
 
-Pantallas del frontend vanilla que cubren esta spec. Todas consumen el backend propio con `fetch` (`js/api.js`) y muestran estados de carga, vacío y error.
+Pantallas del frontend vanilla que cubren esta spec. Todas consumen el backend propio con `fetch` (`FRONTEND/src/services/api.js`) y muestran estados de carga, vacío y error.
 
 | Pantalla | Archivo(s) | Endpoint(s) |
 |---|---|---|

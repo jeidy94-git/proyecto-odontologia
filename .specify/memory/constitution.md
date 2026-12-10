@@ -1,8 +1,14 @@
 <!--
 Sync Impact Report
-- Versión: 1.0.0 (ratificación inicial)
-- Principios: I–VII definidos
-- Plantillas a revisar: .specify/templates/plan-template.md (Constitution Check), spec-template.md, tasks-template.md
+- Versión: 1.0.0 → 2.0.0 (MAYOR: se redefine el principio V)
+- Principio modificado: V. Frontend vanilla, accesible y responsive
+  · Estructura por niveles de Atomic Design en FRONTEND/src/ (antes js/{config,api,…}).
+  · Scripts clásicos (sin módulos ES): el frontend se abre sin servidor de módulos ni bundler.
+  · Regla no negociable de la rúbrica C3: sin innerHTML/outerHTML/insertAdjacentHTML ni
+    createElement para armar componentes; solo clonado de <template> y nodos existentes;
+    fetch() solo en services/; sin datos de ejemplo que reemplacen a la API; JWT nunca en
+    el HTML ni en la consola; estados (cargando, vacío, error) maquetados en el HTML.
+- Specs afectadas: rutas de código actualizadas en specs/*/plan.md, spec.md y tasks.md.
 - Pendientes: ninguno
 -->
 
@@ -45,9 +51,12 @@ Esta constitución fija los principios no negociables con los que se especifica,
 
 ### V. Frontend vanilla, accesible y responsive
 
-- HTML5 + CSS3 + JavaScript ES2020 con módulos ES. **Sin frameworks, sin librerías, sin npm ni bundlers** en el frontend.
-- Estructura `index.html`, `css/`, `js/{config,api,services,views,components,utils}`, `assets/`. Un único cliente `fetch` en `js/api/` agrega el token, interpreta el sobre de respuesta y redirige al inicio de sesión ante 401.
-- Datos del usuario siempre con `textContent` (nunca `innerHTML` con datos externos). Confirmaciones con `<dialog>`. Validación en línea con mensajes junto al campo y mapeo de errores 409/422 del backend a los campos.
+- HTML5 + CSS3 + JavaScript ES2020 en scripts clásicos con `defer`. **Sin frameworks, sin librerías, sin npm ni bundlers** en el frontend.
+- Estructura por niveles de Atomic Design en `FRONTEND/src/`: `atoms/`, `molecules/`, `organisms/` (CSS del nivel y sus `<template>`), `templates/` (layout), `pages/` (pantallas por rol y un script por pantalla en `pages/modulos/`), `services/`, `assets/` y `config.js` (URL del backend; sin secretos).
+- `fetch()` **solo** en `services/`: un único cliente (`services/api.js`) agrega el token, interpreta el sobre de respuesta y redirige al inicio de sesión ante 401; los servicios externos (p. ej. `services/festivos.js`) también viven allí.
+- **No negociable**: los componentes se obtienen clonando `<template>` con `content.cloneNode(true)` o manipulando nodos existentes. Prohibido `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` y armar componentes con `createElement` encadenado. Datos siempre con `textContent` y atributos.
+- Sin datos de ejemplo (mock) en el HTML ni en el JS que reemplacen a la API; los estados de cargando, vacío y error están maquetados en el HTML y el JS solo los muestra u oculta. El JWT nunca aparece en el HTML ni en la consola.
+- Confirmaciones con `<dialog>`. Validación en línea con mensajes junto al campo y mapeo de errores 400/409/422 del backend a los campos.
 - Responsive de 360 a 1920 px, navegable con teclado, etiquetas `<label>` asociadas, foco visible y contraste mínimo 4.5:1 (WCAG 2.1 AA básico).
 - Menú y rutas según los permisos del usuario autenticado; ocultar una opción no reemplaza la verificación del backend.
 
@@ -130,4 +139,4 @@ Reglas transversales del dominio:
 - Las enmiendas se hacen por Pull Request que actualice este archivo, el *Sync Impact Report* y la versión: MAYOR si se elimina o redefine un principio, MENOR si se agrega uno, PARCHE para aclaraciones.
 - `/speckit.analyze` y la revisión de código verifican el cumplimiento en cada spec.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-21
+**Version**: 2.0.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-12-10

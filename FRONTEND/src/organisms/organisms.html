@@ -1,0 +1,21 @@
+<!--
+  organisms/organisms.html — Organismos compartidos por todas las pantallas (Atomic Design).
+  templates/ui.js descarga este archivo fijo (vía services/api.js → api.parcial) y agrega sus <template> al
+  documento; los módulos los clonan con content.cloneNode(true) (ui.clonar) y solo rellenan texto,
+  atributos y clases. JavaScript no arma HTML.
+-->
+
+<!-- ===================== Organismos ===================== -->
+
+<!-- Región de avisos y aviso (toast) creado al vuelo: ui.aviso(mensaje, tipo) -->
+<template id="tpl-region-avisos">
+  <div class="toast-region" aria-live="polite"></div>
+</template>
+<template id="tpl-aviso">
+  <div class="toast" role="status"><div class="toast__body"><p class="toast__message"></p></div><button type="button" class="btn btn--ghost btn--sm btn--icon-only toast__close" aria-label="Cerrar notificación" title="Cerrar notificación" data-toast-close="">×</button></div>
+</template>
+
+<!-- Notificación de la campana (barra superior) -->
+<template id="tpl-notificacion">
+  <li><button type="button" class="notif-item" data-action="leer-notificacion" data-notif=""><span class="notif-item__icon" aria-hidden="true"></span><span class="notif-item__body"><span class="notif-item__title"><span data-campo="titulo"></span><span class="u-visually-hidden" data-campo="sin-leer"></span></span><span class="notif-item__message" data-campo="mensaje"></span><span class="notif-item__time" data-campo="tiempo"></span></span></button></li>
+</template>
