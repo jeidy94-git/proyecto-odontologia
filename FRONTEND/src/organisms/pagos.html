@@ -4,6 +4,8 @@
 -->
 
 <!-- Celda "Pago": botón para pagar en línea una venta pendiente (paciente) -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-boton-pagar">
   <button type="button" class="btn btn--primary btn--sm" aria-label="" data-dialog-open="dlg-pagar">Pagar en línea</button>
 </template>
@@ -12,3 +14,4 @@
 <template id="tpl-sin-dato">
   <span class="cell-meta">—</span>
 </template>
+</body>

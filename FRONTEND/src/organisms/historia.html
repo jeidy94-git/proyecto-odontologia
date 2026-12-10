@@ -4,6 +4,8 @@
 -->
 
 <!-- Fila de la tabla de citas del paciente (si la ficha del HTML no traía ninguna de ejemplo) -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-historia-fila-cita">
   <tr data-key="0"><td data-label="Fecha y hora"></td><td data-label="Odontólogo"></td><td data-label="Tratamiento"></td><td data-label="Estado"></td><td class="is-right data-table__actions"></td></tr>
 </template>
@@ -31,3 +33,4 @@
 <template id="tpl-consulta">
   <li class="timeline__item"><p class="timeline__date" data-campo="fecha"></p><h3 class="timeline__title" data-campo="motivo"></h3><dl class="data-list"><div><dt class="data-list__label">Diagnóstico</dt><dd class="data-list__value" data-campo="diagnostico"></dd></div><div><dt class="data-list__label">Procedimiento</dt><dd class="data-list__value" data-campo="procedimiento"></dd></div><div data-fila="prescripcion"><dt class="data-list__label">Prescripción</dt><dd class="data-list__value" data-campo="prescripcion"></dd></div></dl></li>
 </template>
+</body>

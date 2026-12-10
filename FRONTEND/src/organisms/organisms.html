@@ -8,6 +8,8 @@
 <!-- ===================== Organismos ===================== -->
 
 <!-- Región de avisos y aviso (toast) creado al vuelo: ui.aviso(mensaje, tipo) -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-region-avisos">
   <div class="toast-region" aria-live="polite"></div>
 </template>
@@ -19,3 +21,4 @@
 <template id="tpl-notificacion">
   <li><button type="button" class="notif-item" data-action="leer-notificacion" data-notif=""><span class="notif-item__icon" aria-hidden="true"></span><span class="notif-item__body"><span class="notif-item__title"><span data-campo="titulo"></span><span class="u-visually-hidden" data-campo="sin-leer"></span></span><span class="notif-item__message" data-campo="mensaje"></span><span class="notif-item__time" data-campo="tiempo"></span></span></button></li>
 </template>
+</body>

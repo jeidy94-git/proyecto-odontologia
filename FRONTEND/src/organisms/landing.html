@@ -4,6 +4,8 @@
 -->
 
 <!-- Punto de la insignia (atom-badge) -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-landing-punto">
   <span class="atom-badge__dot"></span>
 </template>
@@ -17,3 +19,4 @@
 <template id="tpl-landing-disponibilidad">
   <span class="atom-badge"><span class="atom-badge__dot"></span></span>
 </template>
+</body>

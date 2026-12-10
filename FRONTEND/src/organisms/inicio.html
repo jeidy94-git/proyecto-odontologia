@@ -4,6 +4,8 @@
 -->
 
 <!-- Tarjeta "Solicitudes desde la web" (se agrega debajo de "Próximas citas") -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-tarjeta-solicitudes">
   <section class="card" id="solicitudes-web" aria-labelledby="solicitudes-web-title"><div class="card__header"><h2 class="card__title" id="solicitudes-web-title">Solicitudes desde la web</h2><span class="card__subtitle"></span></div><div class="card__contenido"></div></section>
 </template>
@@ -12,3 +14,4 @@
 <template id="tpl-solicitud-web">
   <li class="item-list__item"><span class="item-list__main"><span class="item-list__title"><span data-campo="nombre"></span> · <a class="link" href="" data-campo="telefono"></a></span><span class="item-list__meta" data-campo="meta"></span></span><span class="item-list__aside"><button type="button" class="btn btn--outline btn--sm" data-solicitud="" data-estado="AGENDADA">Ya se agendó</button> <button type="button" class="btn btn--ghost btn--sm" data-solicitud="" data-estado="DESCARTADA">Descartar</button></span></li>
 </template>
+</body>
