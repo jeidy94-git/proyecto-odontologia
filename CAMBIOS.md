@@ -15,6 +15,7 @@ Historial del proyecto por versión y fase. Los cambios de la base de datos est�
 - `backend/README.md`: cómo dar acceso a un paciente y una tabla de quién puede qué en la historia clínica.
 
 ### Corregido
+- «Mi historia clínica» del paciente: la miga de pan vuelve a decir «Mi historia clínica». En la limpieza de 1.1.0 se había cambiado por «—» como si fuera un dato, pero es el título fijo de la página.
 - Login: las 4 pestañas de perfil caben completas en móvil y escritorio, y la nota del pie ya no habla de cuentas de demostración.
 - Con Live Server faltaban plantillas («Falta la plantilla #tpl-opcion»): los archivos de plantillas quedan envueltos en `<body>` para que el script que inyecta Live Server no caiga dentro de un `<template>`.
 

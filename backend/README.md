@@ -44,6 +44,16 @@ Las llamadas van en un solo sentido: ruta → middleware → controlador → ser
 
 Las contraseñas están guardadas con hash bcrypt (`database/migrations.sql`, B-01); el login nunca compara texto plano. Los 40 pacientes de la semilla (ids 11–50) tienen usuario vinculado; las dos cuentas de paciente de la tabla son las de prueba. **Andrés Galvis (paciente 11)** es el recomendado: tiene hallazgos en el odontograma, una consulta y una cita con el Dr. Roberto.
 
+### Entrar como paciente de prueba
+
+Cuenta: `andres.galvis@gmail.com` / `AndresG2026*` (paciente 11, Andrés Galvis).
+
+1. Backend arriba (`npm start` en `backend/`) y el frontend servido desde `FRONTEND/src` (Live Server → http://127.0.0.1:5502/login.html).
+2. En `login.html` elige la pestaña **Paciente**, escribe el correo y la contraseña y pulsa «Ingresar como paciente». Llegas a `pages/paciente/inicio.html`.
+3. En el menú lateral: **Mi historia clínica** muestra su ficha en solo lectura (2 hallazgos en el odontograma, sin botones de edición). También están Solicitar cita, Mis citas y Mis pagos; arriba a la derecha, «Mi perfil» y «Cerrar sesión».
+
+Para revisar la cuenta en la base: `SELECT u.estado, r.nombre_rol, p.id_paciente FROM usuario u JOIN rol r USING (id_rol) LEFT JOIN paciente p ON p.id_usuario = u.id_usuario WHERE u.email = 'andres.galvis@gmail.com';` debe dar `ACTIVO · PACIENTE · 11`. Si no, `npm run acceso-paciente -- 11 andres.galvis@gmail.com "AndresG2026*"` la habilita sin duplicarla. Las credenciales no se muestran en `login.html` a propósito: una contraseña visible en la pantalla de inicio sería una llave pública a una cuenta real.
+
 ### Dar acceso a un paciente registrado desde la aplicación
 
 «Registrar paciente» crea la ficha y su historia clínica, pero **no** un usuario: ese paciente todavía no puede iniciar sesión. Para crearle el usuario (rol PACIENTE) y vincularlo, o para reactivar uno inactivo, desde `backend/`:
