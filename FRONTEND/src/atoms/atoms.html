@@ -8,6 +8,8 @@
 <!-- ===================== Átomos ===================== -->
 
 <!-- Ícono del sprite SVG de la página (<symbol id="icon-…">): ui.icono(nombre) cambia el href -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-icono">
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href=""></use></svg>
 </template>
@@ -47,3 +49,4 @@
 <template id="tpl-abridor">
   <button type="button" hidden data-dialog-open=""></button>
 </template>
+</body>

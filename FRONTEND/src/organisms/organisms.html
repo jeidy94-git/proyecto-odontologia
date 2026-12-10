@@ -8,6 +8,8 @@
 <!-- ===================== Organismos ===================== -->
 
 <!-- Región de avisos y aviso (toast) creado al vuelo: ui.aviso(mensaje, tipo) -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-region-avisos">
   <div class="toast-region" aria-live="polite"></div>
 </template>
@@ -19,3 +21,84 @@
 <template id="tpl-notificacion">
   <li><button type="button" class="notif-item" data-action="leer-notificacion" data-notif=""><span class="notif-item__icon" aria-hidden="true"></span><span class="notif-item__body"><span class="notif-item__title"><span data-campo="titulo"></span><span class="u-visually-hidden" data-campo="sin-leer"></span></span><span class="notif-item__message" data-campo="mensaje"></span><span class="notif-item__time" data-campo="tiempo"></span></span></button></li>
 </template>
+
+<!-- «Mi perfil» del menú de usuario (barra superior). ui.js lo pone antes de «Cerrar sesión» en todas las
+     pantallas con sesión; los datos llegan de GET /api/auth/perfil y se guardan con PUT /api/auth/perfil. -->
+<template id="tpl-perfil-item">
+  <li>
+    <button type="button" class="popover__item" data-action="abrir-perfil">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-user"></use></svg>Mi perfil
+    </button>
+  </li>
+</template>
+
+<template id="tpl-dlg-perfil">
+  <dialog class="dialog modal-form" id="dlg-perfil" aria-labelledby="perfil-titulo" aria-describedby="perfil-desc">
+    <div class="modal-form__header">
+      <div>
+        <h2 id="perfil-titulo" class="modal-form__title">Mi perfil</h2>
+        <p id="perfil-desc" class="modal-form__description">Tus datos de contacto y tu contraseña. El rol solo lo cambia el administrador.</p>
+      </div>
+      <button type="button" class="btn btn--ghost btn--icon-only" aria-label="Cerrar" title="Cerrar" data-dialog-close="dlg-perfil">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-x"></use></svg>
+      </button>
+    </div>
+    <form class="modal-form__form" data-form="perfil">
+      <div class="modal-form__body">
+        <p class="field__hint" data-perfil="cargando" role="status">Cargando tus datos…</p>
+        <div class="modal-form__error" role="alert"></div>
+        <div class="form-grid" data-perfil="ficha">
+          <div class="field">
+            <label class="label" for="perfil-nombres">Nombres<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
+            <input id="perfil-nombres" name="nombres" type="text" class="input" required maxlength="100" autocomplete="given-name" aria-describedby="perfil-nombres-error" />
+            <p id="perfil-nombres-error" class="field__error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label class="label" for="perfil-apellidos">Apellidos<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
+            <input id="perfil-apellidos" name="apellidos" type="text" class="input" required maxlength="100" autocomplete="family-name" aria-describedby="perfil-apellidos-error" />
+            <p id="perfil-apellidos-error" class="field__error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label class="label" for="perfil-telefono">Celular<span class="label__required" aria-hidden="true" data-perfil="tel-obligatorio">*</span></label>
+            <input id="perfil-telefono" name="telefono" type="tel" class="input" inputmode="numeric" pattern="3\d{9}" title="Celular de 10 dígitos que inicie en 3." maxlength="10" autocomplete="tel-national" aria-describedby="perfil-telefono-error" />
+            <p id="perfil-telefono-error" class="field__error" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="perfil-email">Correo electrónico<span class="label__required" aria-hidden="true">*</span><span class="u-visually-hidden">(obligatorio)</span></label>
+          <input id="perfil-email" name="email" type="email" class="input" required maxlength="100" autocomplete="email" aria-describedby="perfil-email-hint perfil-email-error" />
+          <p id="perfil-email-hint" class="field__hint">Es el correo con el que inicias sesión.</p>
+          <p id="perfil-email-error" class="field__error" aria-live="polite"></p>
+        </div>
+        <fieldset class="perfil__clave">
+          <legend class="label">Cambiar contraseña <span class="field__hint">(opcional)</span></legend>
+          <div class="field">
+            <label class="label" for="perfil-password-actual">Contraseña actual</label>
+            <input id="perfil-password-actual" name="password_actual" type="password" class="input" maxlength="128" autocomplete="current-password" aria-describedby="perfil-password-actual-hint perfil-password-actual-error" />
+            <p id="perfil-password-actual-hint" class="field__hint">Obligatoria si cambias el correo o la contraseña.</p>
+            <p id="perfil-password-actual-error" class="field__error" aria-live="polite"></p>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="label" for="perfil-password-nueva">Nueva contraseña</label>
+              <input id="perfil-password-nueva" name="password_nueva" type="password" class="input" minlength="8" maxlength="72" autocomplete="new-password" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}" title="Mín. 8 caracteres con mayúscula, minúscula, número y símbolo." aria-describedby="perfil-password-nueva-hint perfil-password-nueva-error" />
+              <p id="perfil-password-nueva-hint" class="field__hint">Mín. 8 caracteres con mayúscula, minúscula, número y símbolo.</p>
+              <p id="perfil-password-nueva-error" class="field__error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="label" for="perfil-password-confirmacion">Confirmar nueva contraseña</label>
+              <input id="perfil-password-confirmacion" name="password_confirmacion" type="password" class="input" maxlength="72" autocomplete="new-password" aria-describedby="perfil-password-confirmacion-error" />
+              <p id="perfil-password-confirmacion-error" class="field__error" aria-live="polite"></p>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+      <div class="modal-form__footer">
+        <button type="button" class="btn btn--outline" data-dialog-close="dlg-perfil"><span class="btn__label">Cancelar</span></button><button type="submit" class="btn btn--primary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" focusable="false" aria-hidden="true"><use href="#icon-check"></use></svg><span class="btn__label">Guardar cambios</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+</template>
+</body>

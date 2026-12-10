@@ -6,6 +6,8 @@
 -->
 
 <!-- Línea de guía del eje con su valor -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-graf-guia">
   <svg><line class="chart__grid"></line><text x="32" class="chart__tick" text-anchor="end"></text></svg>
 </template>
@@ -34,3 +36,4 @@
 <template id="tpl-graf-fila">
   <tr><th scope="row"><a href="" class="link"></a></th><td class="is-right"></td></tr>
 </template>
+</body>

@@ -1823,13 +1823,20 @@ a.popover__item {
   text-decoration: none;
 }
 
-/* Pestañas de rol del login */
+/* Pestañas de rol del login: 4 perfiles en una cuadrícula 2 × 2 de columnas iguales.
+   En una sola fila necesitan ~385 px y la tarjeta (máx. 420 px con su relleno) deja ~356 px,
+   así que "Paciente" quedaba cortada; en 2 × 2 caben completas desde 320 px hasta escritorio. */
 .auth-roles .tabs__list {
-  overflow-x: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  overflow: visible;
 }
 
 .auth-roles .tabs__tab {
-  flex: 1 0 auto;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
 }
 
 .auth-form__hint,

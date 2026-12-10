@@ -545,7 +545,6 @@
 .molecule-testimonial-card__name {
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
-  background-color: red;
 }
 
 .molecule-testimonial-card__city {

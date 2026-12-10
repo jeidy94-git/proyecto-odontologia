@@ -58,6 +58,11 @@
       localStorage.setItem(CLAVE_TOKEN, token);
       localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
     },
+    /** Tras editar «Mi perfil»: guarda el usuario que devuelve el backend (el token no cambia) y repinta la barra superior. */
+    actualizar(usuario) {
+      localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
+      pintarUsuario();
+    },
     cerrar() {
       localStorage.removeItem(CLAVE_TOKEN);
       localStorage.removeItem(CLAVE_USUARIO);

@@ -42,7 +42,42 @@ Las llamadas van en un solo sentido: ruta → middleware → controlador → ser
 | PACIENTE | `andres.galvis@gmail.com` | `AndresG2026*` | paciente 11 |
 | PACIENTE | `carolina.villa@hotmail.com` | `CarolinaV2026*` | paciente 12 |
 
-Las contraseñas se convierten a hash bcrypt al arrancar; el login nunca compara texto plano.
+Las contraseñas están guardadas con hash bcrypt (`database/migrations.sql`, B-01); el login nunca compara texto plano. Los 40 pacientes de la semilla (ids 11–50) tienen usuario vinculado; las dos cuentas de paciente de la tabla son las de prueba. **Andrés Galvis (paciente 11)** es el recomendado: tiene hallazgos en el odontograma, una consulta y una cita con el Dr. Roberto.
+
+### Entrar como paciente de prueba
+
+Cuenta: `andres.galvis@gmail.com` / `AndresG2026*` (paciente 11, Andrés Galvis).
+
+1. Backend arriba (`npm start` en `backend/`) y el frontend servido desde `FRONTEND/src` (Live Server → http://127.0.0.1:5502/login.html).
+2. En `login.html` elige la pestaña **Paciente**, escribe el correo y la contraseña y pulsa «Ingresar como paciente». Llegas a `pages/paciente/inicio.html`.
+3. En el menú lateral: **Mi historia clínica** muestra su ficha en solo lectura (2 hallazgos en el odontograma, sin botones de edición). También están Solicitar cita, Mis citas y Mis pagos; arriba a la derecha, «Mi perfil» y «Cerrar sesión».
+
+Para revisar la cuenta en la base: `SELECT u.estado, r.nombre_rol, p.id_paciente FROM usuario u JOIN rol r USING (id_rol) LEFT JOIN paciente p ON p.id_usuario = u.id_usuario WHERE u.email = 'andres.galvis@gmail.com';` debe dar `ACTIVO · PACIENTE · 11`. Si no, `npm run acceso-paciente -- 11 andres.galvis@gmail.com "AndresG2026*"` la habilita sin duplicarla. Las credenciales no se muestran en `login.html` a propósito: una contraseña visible en la pantalla de inicio sería una llave pública a una cuenta real.
+
+### Dar acceso a un paciente registrado desde la aplicación
+
+«Registrar paciente» crea la ficha y su historia clínica, pero **no** un usuario: ese paciente todavía no puede iniciar sesión. Para crearle el usuario (rol PACIENTE) y vincularlo, o para reactivar uno inactivo, desde `backend/`:
+
+```bash
+npm run acceso-paciente -- <id_paciente> [correo] [contraseña]
+# ejemplo: npm run acceso-paciente -- 51 paula.prueba@example.com "PaulaP2026*"
+```
+
+- El correo, si no se indica, es el de la ficha del paciente. La contraseña debe tener mínimo 8 caracteres con mayúscula, minúscula, número y símbolo. Para que no quede en el historial de la terminal se puede pasar en la variable `PACIENTE_PASSWORD`.
+- Se hace en una transacción: crea el usuario con hash bcrypt, lo vincula (`paciente.id_usuario`), abre la historia si faltara y deja el registro en `log_auditoria`, sin la contraseña.
+- Si el paciente ya tiene usuario, no lo duplica: lo activa si estaba inactivo y, si se da una contraseña, la cambia. Se niega si el correo ya es de otro usuario o si el usuario vinculado no tiene el rol PACIENTE.
+- Usa la base del `.env`. Para otra base: `DB_NAME=dentalcare_bd_e2e npm run acceso-paciente -- 51 …`.
+
+### Quién puede qué en la historia clínica
+
+| Rol | Consultar | Editar historia, registrar consulta y odontograma | En pantalla |
+|---|---|---|---|
+| ADMINISTRADOR | Cualquier paciente | Cualquier paciente | Menú **Pacientes** → «Historia»; también desde **Citas** |
+| ESPECIALISTA | Cualquier paciente | Solo sus pacientes: los que tienen o tuvieron una cita no cancelada con él (RN-01) | Menú **Pacientes** o **Mi agenda** → «Historia». Con un paciente ajeno se ve el aviso «Solo lectura» |
+| PACIENTE | Solo la suya (`403` si pide otra) | Nunca (`403`) | Menú **Mi historia clínica**, en solo lectura. El id de la URL se ignora y siempre carga la suya |
+| RECEPCIONISTA | No (`403`) | No | Sin acceso a la historia. Si abre la URL, vuelve a su inicio |
+
+Lo decide el backend (`requirePermission` en las rutas y RN-01 en `historias.service.js`); el frontend solo oculta los controles. La prueba es `tests/e2e/historia-permisos.test.mjs`.
 
 ## Endpoints
 
@@ -53,6 +88,8 @@ Las respuestas correctas tienen `success: true`; los errores responden
 | Método y ruta | Acceso | Descripción |
 |---|---|---|
 | `POST /api/auth/login` | Público | `{ email, password }` → `{ token, expiresIn: "8h", user }` |
+| `GET /api/auth/perfil` | Cualquier sesión | «Mi perfil»: `{ email, rol, ficha, nombres, apellidos, telefono, telefono_obligatorio }` del usuario del token |
+| `PUT /api/auth/perfil` | Cualquier sesión | `{ nombres, apellidos, email, telefono, password_actual?, password_nueva?, password_confirmacion? }` → `{ perfil, usuario }`. Ver [Mi perfil](#mi-perfil) |
 | `POST /api/citas/solicitud-web` | Público | Modal "Agendar valoración" de `index.html`: `{ nombre, telefono, fecha: "AAAA-MM-DD", especialidad, sede }` → `201` con la solicitud en estado `PENDIENTE_LLAMADA`. No es una cita todavía: no ocupa franjas ni aplica RN-02; recepción llama al paciente y agenda la cita real en `POST /api/citas` |
 | `GET /api/citas` | Token | Filtra según el rol: ADMIN y ASISTENTE ven todas, DOCTOR solo su agenda y PACIENTE solo las suyas. Filtros opcionales: `?estado=&desde=&hasta=&id_paciente=&id_especialista=` |
 | `POST /api/citas` | `CREAR_CITA` | `{ id_paciente, id_especialista, id_servicio, fecha_hora: "AAAA-MM-DD HH:MM", motivo }`. Aplica validación y RN-02. El PACIENTE agenda solo para sí mismo y su cita queda `PENDIENTE_CONFIRMACION`; el personal la crea `PROGRAMADA` |
@@ -80,6 +117,19 @@ canceladas liberan la franja.
 
 **Horarios dummy:** Dr. Roberto: lunes a viernes, 08:00–12:00 y 14:00–18:00 · Dra. Sofía: martes y
 jueves 08:00–14:00, sábado 08:00–12:00 · Dr. Andrés: miércoles y viernes 10:00–16:00.
+
+## Mi perfil
+
+El menú de usuario (arriba a la derecha) tiene «Mi perfil» en los cuatro roles. Lo atiende `services/perfil.service.js`:
+
+- **Solo el propio perfil.** La ruta no lleva id: siempre es el usuario del token. Si el cuerpo trae `id_usuario`, `id_rol`, `rol`, `estado`, `permisos` u otros ids, responde `403` sin aplicar nada y deja `PERFIL_RECHAZADO` en `log_auditoria`.
+- **Campos.** Nombres y apellidos (obligatorios) y celular (`3` + 9 dígitos). El celular es obligatorio para el paciente y el odontólogo, y opcional para administrador y recepción.
+- **Correo y contraseña.** Para cambiar el correo (el de inicio de sesión) o la contraseña hay que escribir la contraseña actual.
+  - Si está mal, responde `400` en `password_actual`: un `401` cerraría la sesión. Queda `PERFIL_CLAVE_FALLIDA` en la auditoría.
+  - La nueva sigue `PASSWORD_RE` (mín. 8 caracteres con mayúscula, minúscula, número y símbolo), debe coincidir con la confirmación y ser distinta de la actual. Se guarda con bcrypt costo 10.
+  - Un correo que ya es de otra cuenta o de otro paciente responde `409`.
+- **Una transacción.** `usuario` (correo y hash) y la ficha (`paciente` o `personal`: nombres, apellidos, celular) se guardan juntos. El paciente también guarda su correo en `paciente.email`, que queda igual al de la cuenta. La auditoría dice qué cambió (`Perfil propio: correo, contraseña`), nunca los valores.
+- **Sesión del navegador.** La respuesta trae `usuario`, el mismo objeto del login. El frontend lo guarda y repinta el nombre de la barra superior sin recargar; el token sigue siendo el mismo.
 
 ## Probar en Postman
 1. `POST http://localhost:3000/api/auth/login` con body JSON

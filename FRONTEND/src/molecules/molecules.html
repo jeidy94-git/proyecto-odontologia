@@ -8,6 +8,8 @@
 <!-- ===================== Moléculas ===================== -->
 
 <!-- Mensaje de confirmación con un nombre destacado: ui.mensajeDestacado(antes, destacado, despues) -->
+<!-- El elemento body envuelve las plantillas a propósito: Live Server inyecta su script de recarga antes del cierre de body; sin él lo mete antes del primer cierre de svg, dentro de una plantilla, y el navegador pierde las plantillas siguientes. -->
+<body>
 <template id="tpl-mensaje-destacado">
   <span><span data-campo="antes"></span><strong data-campo="destacado"></strong><span data-campo="despues"></span></span>
 </template>
@@ -47,3 +49,4 @@
 <template id="tpl-item-vacio">
   <li><p class="item-list__empty"></p></li>
 </template>
+</body>

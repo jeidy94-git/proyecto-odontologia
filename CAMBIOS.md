@@ -2,6 +2,23 @@
 
 Historial del proyecto por versión y fase. Los cambios de la base de datos están detallados en [`database/CAMBIOS.md`](database/CAMBIOS.md).
 
+## [Sin publicar]
+
+### Añadido
+- **Mi perfil** en el menú de usuario de los cuatro roles (`GET`/`PUT /api/auth/perfil`). Cada usuario edita su nombre, apellidos, celular y correo, y opcionalmente su contraseña (pide la actual, `PASSWORD_RE`, bcrypt). No puede cambiar su rol, su estado ni otra cuenta (`403`).
+  - `usuario` y su ficha (`paciente` o `personal`) se guardan en una transacción, con registro en la auditoría.
+  - La barra superior se refresca al guardar.
+  - Frontend: `#tpl-perfil-item` y `#tpl-dlg-perfil` en `organisms/organisms.html`, la lógica en `templates/ui.js` y `sesion.actualizar()` en `services/api.js`.
+  - Pruebas: `tests/e2e/perfil.test.mjs`.
+- `npm run acceso-paciente` (`backend/scripts/acceso-paciente.js`) crea o reactiva el usuario de un paciente registrado desde la aplicación, que antes no tenía forma de iniciar sesión. Lo hace en una transacción, con hash bcrypt y registro en la auditoría.
+- `tests/e2e/historia-permisos.test.mjs`: 25 casos de permisos de la historia clínica por rol.
+- `backend/README.md`: cómo dar acceso a un paciente y una tabla de quién puede qué en la historia clínica.
+
+### Corregido
+- «Mi historia clínica» del paciente: la miga de pan vuelve a decir «Mi historia clínica». En la limpieza de 1.1.0 se había cambiado por «—» como si fuera un dato, pero es el título fijo de la página.
+- Login: las 4 pestañas de perfil caben completas en móvil y escritorio, y la nota del pie ya no habla de cuentas de demostración.
+- Con Live Server faltaban plantillas («Falta la plantilla #tpl-opcion»): los archivos de plantillas quedan envueltos en `<body>` para que el script que inyecta Live Server no caiga dentro de un `<template>`.
+
 ## [1.1.0] — 2026-12-10
 
 Auditoría del frontend contra la rúbrica (Atomic Design, SDD con spec-kit y Gitflow).
