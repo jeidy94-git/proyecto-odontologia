@@ -1,0 +1,197 @@
+/* ==========================================================================
+   00 · TOKENS
+   Variables de diseño de DentalCare: paleta clínica, tipografía, espaciado,
+   bordes, radios, elevación y capas. Nada de aquí se renderiza por sí solo;
+   los componentes NUNCA usan valores literales: consumen estos tokens.
+
+   BREAKPOINTS (mobile-first; ver assets/css/responsive.css)
+   Las media queries no aceptan var(), por eso se documentan aquí:
+     móvil    < 768px      base
+     tablet   ≥ 768px      (min-width: 48em)
+     desktop  ≥ 1024px     (min-width: 64em)
+   ========================================================================== */
+
+:root {
+  /* ---------- Paleta de marca ---------- */
+  --color-primary-50: #f0fdfa;
+  --color-primary-100: #ccfbf1;
+  --color-primary-200: #99f6e4;
+  --color-primary-500: #14b8a6;
+  --color-primary-600: #0d9488;
+  --color-primary-700: #0f766e; /* primario corporativo */
+  --color-primary-800: #115e59;
+  --color-primary-900: #134e4a;
+
+  --color-secondary-50: #f0f9ff;
+  --color-secondary-100: #e0f2fe;
+  --color-secondary-200: #bae6fd;
+  --color-secondary-500: #0ea5e9;
+  --color-secondary-600: #0284c7; /* azul médico */
+  --color-secondary-700: #0369a1;
+  --color-secondary-800: #075985;
+
+  /* ---------- Neutros ---------- */
+  --color-white: #ffffff;
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+
+  /* ---------- Estados ---------- */
+  --color-success-50: #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-600: #16a34a;
+  --color-success-700: #15803d;
+
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
+  --color-info-50: var(--color-secondary-50);
+  --color-info-100: var(--color-secondary-100);
+  --color-info-600: var(--color-secondary-600);
+  --color-info-700: var(--color-secondary-700);
+
+  /* ---------- Alias semánticos (usar estos en componentes) ---------- */
+  --color-bg: var(--color-white);
+  --color-bg-app: var(--color-neutral-50);
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-neutral-50);
+  --color-surface-hover: var(--color-neutral-100);
+  --color-border: var(--color-neutral-200);
+  --color-border-strong: var(--color-neutral-300);
+  --color-text: var(--color-neutral-900);
+  --color-text-secondary: var(--color-neutral-600);
+  --color-text-muted: var(--color-neutral-500);
+  --color-text-disabled: var(--color-neutral-400);
+  --color-text-inverse: var(--color-white);
+  --color-brand: var(--color-primary-700);
+  --color-brand-hover: var(--color-primary-800);
+  --color-brand-soft: var(--color-primary-50);
+  --color-accent: var(--color-secondary-600);
+  --color-focus-ring: rgb(2 132 199 / 0.35);
+  --color-overlay: rgb(15 23 42 / 0.5);
+
+  /* ---------- Tipografía (fuentes del sistema: sin CDN) ---------- */
+  --font-sans: "Inter", "Roboto", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --text-xs: 0.75rem;   /* 12px */
+  --text-sm: 0.875rem;  /* 14px */
+  --text-base: 1rem;    /* 16px */
+  --text-lg: 1.125rem;  /* 18px */
+  --text-xl: 1.25rem;   /* 20px */
+  --text-2xl: 1.5rem;   /* 24px */
+  --text-3xl: 1.875rem; /* 30px */
+  --text-4xl: clamp(1.875rem, 3.2vw, 2.5rem);
+  --text-display: clamp(2.25rem, 4.6vw, 3.5rem);
+
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  /* ---------- Espaciado (escala de 4px) ---------- */
+  --space-1: 0.25rem;  /* 4  */
+  --space-2: 0.5rem;   /* 8  */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+  --space-20: 5rem;    /* 80 */
+
+  /* ---------- Bordes y radios ---------- */
+  --border-width: 1px;
+  --border: var(--border-width) solid var(--color-border);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* ---------- Elevación (sombras difusas) ---------- */
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 4px 8px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.04);
+  --shadow-lg: 0 12px 24px -6px rgb(15 23 42 / 0.12), 0 4px 8px -4px rgb(15 23 42 / 0.06);
+  --shadow-focus: 0 0 0 3px var(--color-focus-ring);
+
+  /* ---------- Controles de formulario ---------- */
+  --control-h-sm: 2rem;    /* 32px */
+  --control-h-md: 2.5rem;  /* 40px */
+  --control-h-lg: 3rem;    /* 48px */
+  --control-px: var(--space-3);
+
+  /* ---------- Layout ---------- */
+  --container: 72rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --navbar-h: 4rem;
+
+  /* ---------- Movimiento ---------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- Capas ---------- */
+  --z-card-action: 2;
+  --z-navbar: 200;
+  --z-modal: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
+
+/* ==========================================================================
+   Tonos: cada [data-tone] define el color suave de fondo y el trazo de las
+   ilustraciones e íconos de una tarjeta (siempre tintes claros de la paleta).
+   ========================================================================== */
+
+[data-tone="primary"] { --tone-bg: var(--color-primary-50);   --tone-main: var(--color-primary-600);   --tone-soft: var(--color-primary-100); }
+[data-tone="info"]    { --tone-bg: var(--color-secondary-50); --tone-main: var(--color-secondary-600); --tone-soft: var(--color-secondary-100); }
+[data-tone="success"] { --tone-bg: var(--color-success-50);   --tone-main: var(--color-success-600);   --tone-soft: var(--color-success-100); }
+[data-tone="warning"] { --tone-bg: var(--color-warning-50);   --tone-main: var(--color-warning-600);   --tone-soft: var(--color-warning-100); }
+[data-tone="neutral"] { --tone-bg: var(--color-neutral-100);  --tone-main: var(--color-neutral-600);   --tone-soft: var(--color-neutral-200); }
+
+
+/* ##########################################################################
+   APLICACIÓN POR ROLES  ·  login.html, perfil.html y pages/**
+   Variables que solo usa la app (layout del panel, capas y fuente monoespaciada).
+   Todos los demás tokens son los mismos de arriba, compartidos con la landing.
+   ########################################################################## */
+
+:root {
+  --font-mono: ui-monospace, "Cascadia Code", "Consolas", "Courier New", monospace;
+  --space-0: 0;
+  --layout-sidebar-w: 248px;
+  --layout-sidebar-w-collapsed: 72px;
+  --layout-topbar-h: 64px;
+  --layout-content-max: 1280px;
+  --layout-gutter: var(--space-4);
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-toast: 500;
+}

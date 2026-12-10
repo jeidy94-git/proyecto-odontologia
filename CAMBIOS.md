@@ -2,6 +2,33 @@
 
 Historial del proyecto por versión y fase. Los cambios de la base de datos están detallados en [`database/CAMBIOS.md`](database/CAMBIOS.md).
 
+## [1.1.0] — 2026-12-10
+
+Auditoría del frontend contra la rúbrica (Atomic Design, SDD con spec-kit y Gitflow).
+
+### Cambiado
+- **Estructura (C2)**: el frontend pasa de la raíz del repositorio a `FRONTEND/src/`, por niveles de Atomic Design: `atoms/`, `molecules/`, `organisms/` (CSS del nivel y sus `<template>`), `templates/` (layout, `navigation.js` y `ui.js`), `pages/` (pantallas por rol y `pages/modulos/`), `services/`, `assets/css/` y `config.js`. Se movió con `git mv` (historial conservado).
+  - `partials/ui.html` se repartió en `atoms/atoms.html`, `molecules/molecules.html` y `organisms/organisms.html`; los parciales de cada pantalla quedaron en `organisms/`.
+  - `js/api.js` → `services/api.js`. Se quitó el `services/api.js` anterior (ESM que ninguna página cargaba, con la base `/api/v1` y otra clave de token).
+  - `config.js` es ahora un script clásico (`window.DC_CONFIG`) con `API_URL`, `FESTIVOS_URL` y `PAIS`; `FRONTEND/.env.example` documenta esos valores sin variables `VITE_` (no hay empaquetador).
+  - Live Server sirve `FRONTEND/src` (`.vscode/settings.json`) y `tests/e2e/server.mjs` también.
+- **Regla C3 — sin datos de ejemplo en el HTML**: las páginas ya no traen registros escritos a mano que se veían con el backend apagado.
+  - Cada tabla tiene su fila en `<template data-fila>` (sin datos) y `ui.filas()` la clona.
+  - Fuera las fichas de historia por paciente, los diálogos repetidos por registro y las opciones de pacientes de los `<select>`: `historia.html` pasa de unos 4 MB a 140 KB y `pagos.html` de 486 KB a 65 KB.
+  - El calendario y las notificaciones quedan vacíos en el HTML; los arma el JS desde la API.
+  - Página pública: tratamientos y equipo desde `<template>`, con bloques de estado (cargando, vacío y error) maquetados. La tarjeta de «próxima cita» y el menú de especialistas ya no muestran personas ni fechas inventadas.
+  - `login.html` ya no trae las credenciales de demostración escritas en los campos.
+- **Regla C3 — `fetch()` solo en `services/`**: la solicitud web de la página pública usa `DC.api` (antes era un `fetch` en `navigation.js`), y las plantillas se descargan con `api.parcial()`.
+- Constitución 2.0.0: el principio V describe la estructura por niveles y la regla C3 como no negociable.
+- Specs: sección `## Clarifications` en las 13 (registro de decisiones ya tomadas), `Status` según sus tareas y rutas de código actualizadas a `FRONTEND/src/`.
+
+### Añadido
+- **Spec 013 — festivos con Nager.Date** (T006–T009): `services/festivos.js` con caché por año en `sessionStorage`. El festivo se marca en las vistas día, semana y mes de las agendas y bloquea «Agendar» (recepción y paciente). Si Nager.Date no responde, se ve un aviso y la agenda sigue sin marcas.
+- Pruebas E2E nuevas: `tests/e2e/sin-backend.test.mjs` (backend apagado: estado de error y ningún dato de ejemplo) y `tests/e2e/festivos.test.mjs` (spec 013).
+
+### Corregido
+- Se veía un «false» suelto en el formulario de `paciente/agendar.html`.
+
 ## [1.0.0] — 2026-12-09
 
 Primera entrega: Fase D, con el frontend conectado al backend y a MySQL.

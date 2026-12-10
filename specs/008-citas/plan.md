@@ -24,7 +24,7 @@ Ver `.specify/memory/constitution.md`.
 - **I. La especificación manda**: esta spec se versionó después de construir la Fase D. Las tareas marcadas en `tasks.md` reflejan lo implementado; lo pendiente queda sin marcar.
 - **II. Monolito modular con API REST por capas**: cumple (rutas, controladores, servicios y repositorios separados).
 - **III. Seguridad**: cumple (bcrypt, JWT, `.env` fuera del repositorio, permisos en el servidor).
-- **V. Frontend vanilla**: sin frameworks. Cumple: la estructura de los componentes está en `<template>` de `partials/*.html` y se clona con `content.cloneNode(true)`; `js/` no usa `innerHTML` (refactor de la rama `refactor/templates-sin-innerhtml`, PR #18).
+- **V. Frontend vanilla**: sin frameworks. Cumple: la estructura de los componentes está en `<template>` de `FRONTEND/src/{atoms,molecules,organisms}/*.html` y se clona con `content.cloneNode(true)`; `FRONTEND/src/` no usa `innerHTML` (refactor de la rama `refactor/templates-sin-innerhtml`, PR #18).
 
 ## Project Structure
 
@@ -36,9 +36,9 @@ pages/asistente/agenda.html
 pages/doctor/agenda.html
 pages/paciente/mis-citas.html
 pages/paciente/agendar.html
-js/modulos/citas.js
-js/modulos/agendar.js
-js/modulos/mis-citas.js
+FRONTEND/src/pages/modulos/citas.js
+FRONTEND/src/pages/modulos/agendar.js
+FRONTEND/src/pages/modulos/mis-citas.js
 backend/src/routes/citas.routes.js
 backend/src/services/citas.service.js
 backend/src/services/agenda.js

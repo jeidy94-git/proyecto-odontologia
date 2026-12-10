@@ -2,11 +2,21 @@
 
 **Feature Branch**: `005-horarios-novedades`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Implementada parcialmente · 15 de 19 tareas en `tasks.md` (las pendientes, sin marcar)  
 **Proyecto**: Sistema de Gestión del Consultorio Odontológico (Centro Odontológico (Rionegro)) · **SRS**: `SRS-Centro_Odontologico-v2.0.md` §4.5 · **Historias**: HU-32 – HU-41  
 **Input**: "Define el horario semanal de atención de cada especialista (base de la agenda), registra las novedades puntuales de horario y controla la asistencia del personal. Actores: Administrador, Recepcionista, Especialista."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10 (registro de decisiones)
+
+> Registro a posteriori: estas preguntas se resolvieron durante la Fase D (o, en la 013, al implementarla) y ya estaban documentadas en `plan.md` → «Desviaciones». Se consignan aquí en el formato de `/speckit.clarify`.
+
+- Q: ¿La API usa la base `/api/v1` que propone el SRS? → A: No. Se usa `/api`: la Fase D ya estaba integrada y probada con esa base (ver `plan.md`).
+- Q: ¿Las respuestas usan el sobre `{ ok, data, meta, error }`? → A: No. El recurso se devuelve en JSON directo y los errores como `{ success: false, status, message, fields, code }`; el cliente (`FRONTEND/src/services/api.js`) convierte `fields` en mensajes junto a cada campo.
+- Q: ¿Cómo se edita una franja de horario? → A: Quitándola y creando otra; editar o inactivar sin borrar queda pendiente (T007).
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -294,7 +304,7 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 
 ## Pantallas / UI (Fase D)
 
-Pantallas del frontend vanilla que cubren esta spec. Todas consumen el backend propio con `fetch` (`js/api.js`) y muestran estados de carga, vacío y error.
+Pantallas del frontend vanilla que cubren esta spec. Todas consumen el backend propio con `fetch` (`FRONTEND/src/services/api.js`) y muestran estados de carga, vacío y error.
 
 | Pantalla | Archivo(s) | Endpoint(s) |
 |---|---|---|

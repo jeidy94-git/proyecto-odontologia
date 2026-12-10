@@ -490,7 +490,7 @@ if (corre('landing')) {
   await ev('localStorage.clear()');
   await go('index.html');
   const n = await ev(`DC.api.get('/tratamientos', undefined, { publica: true }).then(s => s.filter(x => x.estado === 'ACTIVO').length)`);
-  check('landing: tratamientos reales con su precio', await until(`document.querySelectorAll('#destacados .organism-featured__grid > li').length === ${n} && !document.querySelector('#destacados').textContent.includes('Ortodoncia con brackets')`), `activos=${n}`);
+  check('landing: tratamientos reales con su precio', await until(`document.querySelectorAll('#destacados .organism-featured__grid > li:not(.landing-estado)').length === ${n} && !document.querySelector('#destacados').textContent.includes('Ortodoncia con brackets')`), `activos=${n}`);
   check('landing: equipo real (GET /api/equipo, sin sesión)', await until(`document.querySelector('.molecule-data-table__table tbody').textContent.includes('Roberto Martínez') && !document.querySelector('.molecule-data-table__table tbody').textContent.includes('Laura Méndez')`));
   check('landing: /api/equipo no expone datos privados', !(await ev(`fetch(DC.api.URL + '/equipo').then(r => r.text()).then(t => /email|telefono|numero_documento|registro_medico/.test(t))`)));
   // Solicitud web (formulario "Agendar cita" de la landing, sin sesión)

@@ -9,7 +9,7 @@ Formato: `[X]` hecho · `[ ]` pendiente · `[USn]` historia de la spec.
 
 - [X] T001 Esquema MySQL v2 y migración de la Fase D (`database/`)
 - [X] T002 Autenticación JWT y permisos por rol en el backend (`backend/src/middlewares/auth.js`)
-- [X] T003 Cliente `fetch` con manejo de 401/403 (`js/api.js`)
+- [X] T003 Cliente `fetch` con manejo de 401/403 (`FRONTEND/src/services/api.js`)
 
 ## Fase 2: Historia 1 — Registrar una cita (P1) · HU-56
 
