@@ -30,3 +30,22 @@ El orden sigue las dependencias: primero seguridad y datos maestros, luego opera
 | [`012-tablero-indicadores`](012-tablero-indicadores/spec.md) | Tablero de indicadores | Media | 6 | 0 / 4 / 2 | 14 | 008-citas, 010-cobros-pagos |
 | [`013-festivos-nager-date`](013-festivos-nager-date/spec.md) | Festivos (Nager.Date) en la agenda — spec adicional de API externa | Media | 3 | 2 / 1 / 0 | — | 008-citas |
 
+## Estado SDD (versión 1.1.0)
+
+Calculado de los propios archivos: `## Clarifications` en `spec.md`, `plan.md` presente y tareas `[X]` / total en `tasks.md`.
+
+| Spec | Clarify | Plan | Tareas hechas |
+|---|---|---|---|
+| `001-roles-permisos` | sí | sí | 17 / 20 |
+| `002-gestion-usuarios` | sí | sí | 6 / 15 |
+| `003-gestion-acceso` | sí | sí | 8 / 11 |
+| `004-especialistas` | sí | sí | 13 / 16 |
+| `005-horarios-novedades` | sí | sí | 15 / 19 |
+| `006-pacientes` | sí | sí | 15 / 17 |
+| `007-tratamientos` | sí | sí | 14 / 14 |
+| `008-citas` | sí | sí | 20 / 25 |
+| `009-historia-clinica` | sí | sí | 11 / 14 |
+| `010-cobros-pagos` | sí | sí | 15 / 19 |
+| `011-insumos` | sí | sí | 3 / 5 |
+| `012-tablero-indicadores` | sí | sí | 7 / 10 |
+| `013-festivos-nager-date` | sí | sí | 9 / 9 |
