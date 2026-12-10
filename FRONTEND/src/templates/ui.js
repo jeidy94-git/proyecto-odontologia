@@ -720,7 +720,92 @@
     });
   }
 
-  if (window.DC?.paginaPermitida !== false && window.DC?.sesion?.token()) listas.then(notificaciones, () => {});
+  /* ---- «Mi perfil» del menú de usuario (las cuatro áreas con sesión) -------
+     El ítem y el diálogo están maquetados en organisms/organisms.html (#tpl-perfil-item, #tpl-dlg-perfil):
+     aquí se clonan una vez, se llenan con GET /api/auth/perfil y se guardan con PUT /api/auth/perfil.
+     El backend decide qué se puede cambiar; al guardar se refresca la sesión y el nombre de la barra. */
+
+  const CLAVES = ['password_actual', 'password_nueva', 'password_confirmacion'];
+
+  function perfil() {
+    const menu = $('.popover--profile .popover__menu');
+    if (!menu || document.getElementById('dlg-perfil')) return;
+    const { api, sesion } = window.DC;
+    menu.insertBefore(clonar('tpl-perfil-item'), $('.popover__item--danger', menu)?.closest('li') ?? null);
+    const dialog = clonar('tpl-dlg-perfil');
+    document.body.append(dialog);
+    const form = $('form', dialog);
+    const campos = form.elements;
+    const cargando = $('[data-perfil="cargando"]', dialog);
+    const ficha = $('[data-perfil="ficha"]', dialog);
+    const guardar = $('[type="submit"]', form);
+    let correoActual = '';
+
+    // La contraseña actual es obligatoria si cambia el correo o la contraseña; la confirmación debe coincidir.
+    function reglasClave() {
+      const nueva = campos.password_nueva.value;
+      campos.password_actual.required = Boolean(nueva) || campos.email.value.trim().toLowerCase() !== correoActual;
+      campos.password_confirmacion.required = Boolean(nueva);
+      campos.password_confirmacion.setCustomValidity(nueva && campos.password_confirmacion.value !== nueva ? 'Las contraseñas no coinciden.' : '');
+    }
+    form.addEventListener('input', reglasClave);
+
+    const habilitar = (si, conFicha = true) => {
+      for (const el of campos) if (el.name) el.disabled = !si || (!conFicha && ficha.contains(el));
+      guardar.disabled = !si;
+    };
+
+    async function abrir() {
+      nav().closePopovers();
+      form.reset();
+      limpiarErrores(form);
+      habilitar(false);
+      cargando.hidden = false;
+      abrirDialogo('dlg-perfil');
+      try {
+        const datosPerfil = await api.get('/auth/perfil');
+        correoActual = datosPerfil.email.toLowerCase();
+        ficha.hidden = !datosPerfil.ficha;
+        campos.telefono.required = Boolean(datosPerfil.telefono_obligatorio);
+        $('[data-perfil="tel-obligatorio"]', dialog).hidden = !datosPerfil.telefono_obligatorio;
+        habilitar(true, Boolean(datosPerfil.ficha));
+        llenar(form, datosPerfil);
+        reglasClave();
+        cargando.hidden = true;
+        (datosPerfil.ficha ? campos.nombres : campos.email).focus();
+      } catch (err) {
+        cargando.hidden = true;
+        errores(form, err);
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('[data-action="abrir-perfil"]')) abrir();
+    });
+
+    formulario(form, async (valores) => {
+      // ui.datos() recorta espacios; las contraseñas se envían tal cual se escribieron.
+      for (const nombre of CLAVES) valores[nombre] = campos[nombre].value;
+      if (!valores.password_nueva) {
+        delete valores.password_nueva;
+        delete valores.password_confirmacion;
+      }
+      if (!valores.password_actual) delete valores.password_actual;
+      const { usuario } = await api.put('/auth/perfil', valores);
+      sesion.actualizar(usuario);
+      return 'Tu perfil quedó actualizado.';
+    });
+  }
+
+  if (window.DC?.paginaPermitida !== false && window.DC?.sesion?.token()) {
+    listas.then(
+      () => {
+        perfil();
+        return notificaciones();
+      },
+      () => {},
+    );
+  }
 
   window.DC = Object.assign(window.DC || {}, {
     ui: {

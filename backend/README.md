@@ -78,6 +78,8 @@ Las respuestas correctas tienen `success: true`; los errores responden
 | Método y ruta | Acceso | Descripción |
 |---|---|---|
 | `POST /api/auth/login` | Público | `{ email, password }` → `{ token, expiresIn: "8h", user }` |
+| `GET /api/auth/perfil` | Cualquier sesión | «Mi perfil»: `{ email, rol, ficha, nombres, apellidos, telefono, telefono_obligatorio }` del usuario del token |
+| `PUT /api/auth/perfil` | Cualquier sesión | `{ nombres, apellidos, email, telefono, password_actual?, password_nueva?, password_confirmacion? }` → `{ perfil, usuario }`. Ver [Mi perfil](#mi-perfil) |
 | `POST /api/citas/solicitud-web` | Público | Modal "Agendar valoración" de `index.html`: `{ nombre, telefono, fecha: "AAAA-MM-DD", especialidad, sede }` → `201` con la solicitud en estado `PENDIENTE_LLAMADA`. No es una cita todavía: no ocupa franjas ni aplica RN-02; recepción llama al paciente y agenda la cita real en `POST /api/citas` |
 | `GET /api/citas` | Token | Filtra según el rol: ADMIN y ASISTENTE ven todas, DOCTOR solo su agenda y PACIENTE solo las suyas. Filtros opcionales: `?estado=&desde=&hasta=&id_paciente=&id_especialista=` |
 | `POST /api/citas` | `CREAR_CITA` | `{ id_paciente, id_especialista, id_servicio, fecha_hora: "AAAA-MM-DD HH:MM", motivo }`. Aplica validación y RN-02. El PACIENTE agenda solo para sí mismo y su cita queda `PENDIENTE_CONFIRMACION`; el personal la crea `PROGRAMADA` |
@@ -105,6 +107,19 @@ canceladas liberan la franja.
 
 **Horarios dummy:** Dr. Roberto: lunes a viernes, 08:00–12:00 y 14:00–18:00 · Dra. Sofía: martes y
 jueves 08:00–14:00, sábado 08:00–12:00 · Dr. Andrés: miércoles y viernes 10:00–16:00.
+
+## Mi perfil
+
+El menú de usuario (arriba a la derecha) tiene «Mi perfil» en los cuatro roles. Lo atiende `services/perfil.service.js`:
+
+- **Solo el propio perfil.** La ruta no lleva id: siempre es el usuario del token. Si el cuerpo trae `id_usuario`, `id_rol`, `rol`, `estado`, `permisos` u otros ids, responde `403` sin aplicar nada y deja `PERFIL_RECHAZADO` en `log_auditoria`.
+- **Campos.** Nombres y apellidos (obligatorios) y celular (`3` + 9 dígitos). El celular es obligatorio para el paciente y el odontólogo, y opcional para administrador y recepción.
+- **Correo y contraseña.** Para cambiar el correo (el de inicio de sesión) o la contraseña hay que escribir la contraseña actual.
+  - Si está mal, responde `400` en `password_actual`: un `401` cerraría la sesión. Queda `PERFIL_CLAVE_FALLIDA` en la auditoría.
+  - La nueva sigue `PASSWORD_RE` (mín. 8 caracteres con mayúscula, minúscula, número y símbolo), debe coincidir con la confirmación y ser distinta de la actual. Se guarda con bcrypt costo 10.
+  - Un correo que ya es de otra cuenta o de otro paciente responde `409`.
+- **Una transacción.** `usuario` (correo y hash) y la ficha (`paciente` o `personal`: nombres, apellidos, celular) se guardan juntos. El paciente también guarda su correo en `paciente.email`, que queda igual al de la cuenta. La auditoría dice qué cambió (`Perfil propio: correo, contraseña`), nunca los valores.
+- **Sesión del navegador.** La respuesta trae `usuario`, el mismo objeto del login. El frontend lo guarda y repinta el nombre de la barra superior sin recargar; el token sigue siendo el mismo.
 
 ## Probar en Postman
 1. `POST http://localhost:3000/api/auth/login` con body JSON

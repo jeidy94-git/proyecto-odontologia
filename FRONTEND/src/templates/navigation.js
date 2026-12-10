@@ -421,7 +421,7 @@
   /* ---- Arranque --------------------------------------------------------- */
 
   // Funciones que reutilizan templates/ui.js y los módulos de cada pantalla.
-  window.DC = Object.assign(window.DC || {}, { nav: { showToast, hideToast, filtrarTabla, activateTab, openDialog } });
+  window.DC = Object.assign(window.DC || {}, { nav: { showToast, hideToast, filtrarTabla, activateTab, openDialog, closePopovers } });
 
   initMobileMenu();
   initScrollSpy();
