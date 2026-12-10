@@ -42,7 +42,32 @@ Las llamadas van en un solo sentido: ruta → middleware → controlador → ser
 | PACIENTE | `andres.galvis@gmail.com` | `AndresG2026*` | paciente 11 |
 | PACIENTE | `carolina.villa@hotmail.com` | `CarolinaV2026*` | paciente 12 |
 
-Las contraseñas se convierten a hash bcrypt al arrancar; el login nunca compara texto plano.
+Las contraseñas están guardadas con hash bcrypt (`database/migrations.sql`, B-01); el login nunca compara texto plano. Los 40 pacientes de la semilla (ids 11–50) tienen usuario vinculado; las dos cuentas de paciente de la tabla son las de prueba. **Andrés Galvis (paciente 11)** es el recomendado: tiene hallazgos en el odontograma, una consulta y una cita con el Dr. Roberto.
+
+### Dar acceso a un paciente registrado desde la aplicación
+
+«Registrar paciente» crea la ficha y su historia clínica, pero **no** un usuario: ese paciente todavía no puede iniciar sesión. Para crearle el usuario (rol PACIENTE) y vincularlo, o para reactivar uno inactivo, desde `backend/`:
+
+```bash
+npm run acceso-paciente -- <id_paciente> [correo] [contraseña]
+# ejemplo: npm run acceso-paciente -- 51 paula.prueba@example.com "PaulaP2026*"
+```
+
+- El correo, si no se indica, es el de la ficha del paciente. La contraseña debe tener mínimo 8 caracteres con mayúscula, minúscula, número y símbolo. Para que no quede en el historial de la terminal se puede pasar en la variable `PACIENTE_PASSWORD`.
+- Se hace en una transacción: crea el usuario con hash bcrypt, lo vincula (`paciente.id_usuario`), abre la historia si faltara y deja el registro en `log_auditoria`, sin la contraseña.
+- Si el paciente ya tiene usuario, no lo duplica: lo activa si estaba inactivo y, si se da una contraseña, la cambia. Se niega si el correo ya es de otro usuario o si el usuario vinculado no tiene el rol PACIENTE.
+- Usa la base del `.env`. Para otra base: `DB_NAME=dentalcare_bd_e2e npm run acceso-paciente -- 51 …`.
+
+### Quién puede qué en la historia clínica
+
+| Rol | Consultar | Editar historia, registrar consulta y odontograma | En pantalla |
+|---|---|---|---|
+| ADMINISTRADOR | Cualquier paciente | Cualquier paciente | Menú **Pacientes** → «Historia»; también desde **Citas** |
+| ESPECIALISTA | Cualquier paciente | Solo sus pacientes: los que tienen o tuvieron una cita no cancelada con él (RN-01) | Menú **Pacientes** o **Mi agenda** → «Historia». Con un paciente ajeno se ve el aviso «Solo lectura» |
+| PACIENTE | Solo la suya (`403` si pide otra) | Nunca (`403`) | Menú **Mi historia clínica**, en solo lectura. El id de la URL se ignora y siempre carga la suya |
+| RECEPCIONISTA | No (`403`) | No | Sin acceso a la historia. Si abre la URL, vuelve a su inicio |
+
+Lo decide el backend (`requirePermission` en las rutas y RN-01 en `historias.service.js`); el frontend solo oculta los controles. La prueba es `tests/e2e/historia-permisos.test.mjs`.
 
 ## Endpoints
 

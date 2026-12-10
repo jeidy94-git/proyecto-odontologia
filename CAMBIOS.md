@@ -2,6 +2,17 @@
 
 Historial del proyecto por versión y fase. Los cambios de la base de datos están detallados en [`database/CAMBIOS.md`](database/CAMBIOS.md).
 
+## [Sin publicar]
+
+### Añadido
+- `npm run acceso-paciente` (`backend/scripts/acceso-paciente.js`) crea o reactiva el usuario de un paciente registrado desde la aplicación, que antes no tenía forma de iniciar sesión. Lo hace en una transacción, con hash bcrypt y registro en la auditoría.
+- `tests/e2e/historia-permisos.test.mjs`: 25 casos de permisos de la historia clínica por rol.
+- `backend/README.md`: cómo dar acceso a un paciente y una tabla de quién puede qué en la historia clínica.
+
+### Corregido
+- Login: las 4 pestañas de perfil caben completas en móvil y escritorio, y la nota del pie ya no habla de cuentas de demostración.
+- Con Live Server faltaban plantillas («Falta la plantilla #tpl-opcion»): los archivos de plantillas quedan envueltos en `<body>` para que el script que inyecta Live Server no caiga dentro de un `<template>`.
+
 ## [1.1.0] — 2026-12-10
 
 Auditoría del frontend contra la rúbrica (Atomic Design, SDD con spec-kit y Gitflow).

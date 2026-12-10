@@ -18,7 +18,7 @@ const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
 const HORA_RE = /^([01]\d|2[0-3]):([0-5]\d)(:00)?$/;
 
 /** Misma regla que el formulario: mín. 8 caracteres con mayúscula, minúscula, número y símbolo. */
-const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/;
+export const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/;
 
 const REGLAS_EDITAR = {
   nombres: [reglas.requerido(), reglas.texto(100)],

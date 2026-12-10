@@ -91,6 +91,7 @@ Pruebas en navegador real (Edge o Chrome sin interfaz, sin librerías). Con el b
 |---|---|
 | `node tests/e2e/integracion.test.mjs [modulo…]` | Flujos de cada pantalla contra la API y MySQL. Crea y borra datos: úsala contra una base de **prueba** (p. ej. `PORT=3099 DB_NAME=dentalcare_bd_e2e npm start` en `backend/` y `API_URL=http://localhost:3099/api node tests/e2e/server.mjs`) |
 | `node tests/e2e/sin-backend.test.mjs` | Backend apagado: cada pantalla muestra su bloque de error y ningún dato de ejemplo (no necesita backend) |
+| `node tests/e2e/historia-permisos.test.mjs` | Historia clínica por rol contra la API: el paciente solo lee la suya, la recepción no entra, el administrador escribe en todas y el odontólogo solo en las de sus pacientes (RN-01). Devuelve los datos como estaban |
 | `node tests/e2e/festivos.test.mjs` | Spec 013: festivos marcados, «Agendar» bloqueado en festivos, caché y Nager.Date caído (necesita internet) |
 
 Pruebas manuales de UI por pantalla: [`docs/checklist-pruebas-ui.md`](docs/checklist-pruebas-ui.md).
